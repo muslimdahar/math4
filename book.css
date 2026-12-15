@@ -159,3 +159,7 @@ table.t.sm{font-size:13.5px}table.t.sm td{padding:2px 8px}table.t.sm th{padding:
 .mcq .ol{font:700 13px Inter,sans-serif;color:#0b4f74;margin-left:4px}
 .lab svg{direction:ltr}
 .bk{display:inline-block;font:600 12px/1.7 Inter,"IBM Plex Sans Arabic",sans-serif;color:#8a5a00;background:#fff6e0;border:1px solid #f1d9a0;border-radius:999px;padding:0 9px;margin-right:6px;vertical-align:2px;white-space:nowrap}.sh .bk{order:9}
+
+.stab{direction:ltr;unicode-bidi:isolate;position:fixed;top:50%;right:200px;transform:translateY(-50%);z-index:16;width:26px;height:64px;border:0;border-radius:12px 0 0 12px;background:#0a2440;color:#f1d48a;font:700 26px/1 Inter,sans-serif;cursor:pointer;box-shadow:-3px 0 10px rgba(0,0,0,.25);transition:right .25s;padding:0;display:flex;align-items:center;justify-content:center}
+.stab.off{right:0}.stab:hover{color:#fff}
+@media print{.stab{display:none}}
