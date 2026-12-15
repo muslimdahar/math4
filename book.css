@@ -182,3 +182,4 @@ table.t.sm{font-size:13.5px}table.t.sm td{padding:2px 8px}table.t.sm th{padding:
 }
 .lab .stage svg{direction:ltr}
 .lab .mg input{direction:ltr;unicode-bidi:plaintext}
+@media print{.k{background:none!important;box-shadow:inset 0 -.42em 0 #ffe58f}}
