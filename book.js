@@ -29,13 +29,14 @@ const ths=[...side.children];
 
 /* chapter + topic selects */
 const chSel=document.getElementById('chSel'),tpSel=document.getElementById('tpSel');
-const tops=[...document.querySelectorAll('[data-topic]')];
+const tops=[...document.querySelectorAll('[data-topic]')].filter(t=>!t.closest('.th'));
 function fillTopics(){
   const cur=chSel.value;tpSel.innerHTML='<option value="">مواضيع الفصل…</option>';
-  tops.filter(t=>t.closest('.page').dataset.ch===cur).forEach((t,k)=>{const o=document.createElement('option');o.value=tops.indexOf(t);o.textContent=t.dataset.topic;tpSel.append(o)});
+  const seen=new Set();tops.filter(t=>t.closest('.page').dataset.ch===cur).forEach((t,k)=>{if(seen.has(t.dataset.topic))return;seen.add(t.dataset.topic);const o=document.createElement('option');o.value=tops.indexOf(t);o.textContent=t.dataset.topic;tpSel.append(o)});
   tpSel.disabled=tpSel.options.length<2}
-chSel.onchange=()=>{const p=pages.find(p=>p.dataset.ch===chSel.value);if(p)p.parentElement.scrollIntoView({behavior:'smooth'});fillTopics()};
-tpSel.onchange=()=>{const t=tops[+tpSel.value];if(t){const r=t.getBoundingClientRect(),R=sc.getBoundingClientRect();sc.scrollBy({top:r.top-R.top-20,behavior:'smooth'})}};
+let navLock=0;
+chSel.onchange=()=>{navLock=Date.now()+1800;const p=pages.find(p=>p.dataset.ch===chSel.value);if(p)p.parentElement.scrollIntoView({behavior:'smooth'});fillTopics()};
+tpSel.onchange=()=>{navLock=Date.now()+1800;const t=tops[+tpSel.value];if(t){const r=t.getBoundingClientRect(),R=sc.getBoundingClientRect();sc.scrollBy({top:r.top-R.top-20,behavior:'smooth'})}};
 [...chSel.options].forEach(o=>{if(o.value&&!pages.some(p=>p.dataset.ch===o.value))o.disabled=true});
 fillTopics();
 
@@ -51,7 +52,7 @@ new ResizeObserver(()=>{if(fit)layout()}).observe(sc);
 layout();
 
 /* active page */
-const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting&&e.intersectionRatio>.35){const i=wraps.indexOf(e.target);ths.forEach((t,k)=>t.classList.toggle('on',k===i));if(!document.hidden&&ths[i])ths[i].scrollIntoView({block:'nearest'});const c=pages[i].dataset.ch;if(c&&chSel.value!==c){chSel.value=c;fillTopics()}}})},{root:sc,threshold:[.35]});
+const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting&&e.intersectionRatio>.35){const i=wraps.indexOf(e.target);ths.forEach((t,k)=>t.classList.toggle('on',k===i));if(!document.hidden&&ths[i])ths[i].scrollIntoView({block:'nearest'});const c=pages[i].dataset.ch;if(c&&chSel.value!==c&&Date.now()>navLock){chSel.value=c;fillTopics()}}})},{root:sc,threshold:[.35]});
 wraps.forEach(w=>io.observe(w));
 
 /* ink */
