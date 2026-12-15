@@ -67,6 +67,13 @@ function plane(W,H,xmin,xmax,ymin,ymax){
       if(!isFinite(y)||y>ymax+8||y<ymin-8){pen=false;continue}d+=(pen?'L':'M')+X(x).toFixed(1)+' '+Y(y).toFixed(1);pen=true}return d};
   return {X,Y,g,path}}
 
+/* matrix helpers (ch3) */
+const sub=k=>'₀₁₂₃₄₅₆₇₈₉'[k]||k;
+const bracket=(x,y,w,h,c)=>`<path d="M${x+10} ${y}H${x}V${y+h}H${x+10}M${x+w-10} ${y}H${x+w}V${y+h}H${x+w-10}" fill="none" stroke="${c}" stroke-width="3"/>`;
+const mgrid=(c,M,cb)=>{const w=$('div',{class:'mg'});w.style.cssText=`display:grid;grid-template-columns:repeat(${M[0].length},1fr);gap:6px;direction:ltr;margin-top:4px`;
+  M.forEach((r,i)=>r.forEach((v,j)=>{const inp=$('input',{type:'number',value:v,step:1,inputmode:'decimal'});inp.style.cssText='width:100%;box-sizing:border-box;min-height:42px;border-radius:10px;border:1px solid #0d3d5c;background:#031827;color:#fff;font:700 17px Inter,sans-serif;text-align:center';
+    inp.oninput=()=>{const x=parseFloat(inp.value);M[i][j]=isNaN(x)?0:x;cb()};w.append(inp)}));c.append(w);return w};
+
 const LABS={
 
 /* ---------------- 1. intervals ---------------- */
@@ -333,6 +340,141 @@ identity:{t:'مختبر المتطابقات المثلثية',s:'طرفا ال�
     o.a.textContent=(s2+c2).toFixed(3);o.b.textContent=Math.abs(c)<1e-9?'غير معرّفة':f(Math.tan(a)**2+1)+'  |  '+f(1/c**2);o.c.textContent=Math.abs(sn)<1e-9?'غير معرّفة':f(1/Math.tan(a)**2+1)+'  |  '+f(1/sn**2)}
   draw()}},
 
+
+/* ---------- ch3: what is a matrix ---------- */
+matrix:{t:'مختبر المصفوفة',s:'غيّري الرتبة والعناصر والمسي أي عنصر لتعرفي رمزه aᵢⱼ',init(){
+  const s=svg('0 0 640 460');let m=3,n=3,M=[[2,-1,4],[0,5,3],[7,1,-2]],sel=[1,2];
+  const c1=card('الرتبة m × n');
+  slider(c1,'عدد الصفوف m',1,4,1,m,'',v=>{m=v;fit();draw()});slider(c1,'عدد الأعمدة n',1,4,1,n,'',v=>{n=v;fit();draw()});
+  btns(c1,[['أعداد عشوائية',()=>{M=M.map(r=>r.map(()=>Math.round(Math.random()*18-9)));G();draw()}],['صفرية',()=>{M=M.map(r=>r.map(()=>0));G();draw()},'alt'],['وحدة',()=>{M=M.map((r,i)=>r.map((_,j)=>i===j?1:0));G();draw()},'alt']]);
+  const c2=card('العناصر (اكتبي أي عدد)');const gw=$('div');c2.append(gw);
+  const o=ro(card('القراءة'),[['o','الرتبة'],['c','عدد العناصر'],['e','العنصر المختار'],['t','نوع المصفوفة']]);
+  sum('<p><b>aᵢⱼ</b>: العنصر في الصف <b>i</b> والعمود <b>j</b> (الصف أولاً). <b>الرتبة m × n</b>: عدد الصفوف × عدد الأعمدة.</p><p>المربعة m = n ، والقطرية مربعة عناصرها خارج القطر الرئيس أصفار ، والوحدة قطرية قطرها 1.</p>');
+  function fit(){const N=[];for(let i=0;i<m;i++){N.push([]);for(let j=0;j<n;j++)N[i].push(M[i]&&M[i][j]!=null?M[i][j]:0)}M=N;if(sel[0]>=m)sel[0]=m-1;if(sel[1]>=n)sel[1]=n-1;G()}
+  function G(){gw.innerHTML='';mgrid(gw,M,draw)}
+  function type(){const z=M.every(r=>r.every(v=>v===0));if(z)return 'صفرية';if(m===1&&n===1)return 'مربعة 1×1';if(m===1)return 'مصفوفة صف';if(n===1)return 'مصفوفة عمود';
+    if(m===n){const d=M.every((r,i)=>r.every((v,j)=>i===j||v===0));if(d&&M.every((r,i)=>r[i]===1))return 'وحدة (وقطرية)';if(d)return 'قطرية';return 'مربعة'}return 'مستطيلة'}
+  function draw(){const cw=96,ch=72,W=n*cw,H=m*ch,x0=(640-W)/2+30,y0=(400-H)/2+40;let h='';
+    h+=`<text x="${x0-34}" y="${y0+H/2+10}" ${FT} font-size="34" fill="#f1d48a" text-anchor="end">A =</text>`;
+    h+=bracket(x0-14,y0-10,W+28,H+20,'#e8f6fa');
+    for(let i=0;i<m;i++)for(let j=0;j<n;j++){const on=sel[0]===i&&sel[1]===j,row=sel[0]===i,col=sel[1]===j,X=x0+j*cw,Y=y0+i*ch;
+      if(row||col)h+=`<rect x="${X+4}" y="${Y+4}" width="${cw-8}" height="${ch-8}" rx="12" fill="${on?'#d6a956':row?'#123f2e':'#10345a'}" opacity="${on?1:.9}"/>`;
+      if(i===j&&m===n)h+=`<circle cx="${X+cw-16}" cy="${Y+16}" r="4" fill="#86efac"/>`;
+      h+=`<text x="${X+cw/2}" y="${Y+ch/2+11}" font-family="Inter" font-weight="700" font-size="30" fill="${on?'#031827':'#fff'}" text-anchor="middle" data-c="${i},${j}" style="cursor:pointer">${NUM(M[i][j])}</text>`;
+      h+=`<rect x="${X}" y="${Y}" width="${cw}" height="${ch}" fill="transparent" data-c="${i},${j}" style="cursor:pointer"/>`}
+    for(let i=0;i<m;i++)h+=`<text x="${x0+W+40}" y="${y0+i*ch+ch/2+6}" font-family="IBM Plex Sans Arabic" font-size="15" fill="#86efac">الصف ${i+1}</text>`;
+    for(let j=0;j<n;j++)h+=`<text x="${x0+j*cw+cw/2}" y="${y0-26}" font-family="IBM Plex Sans Arabic" font-size="15" fill="#5fb4f0" text-anchor="middle">العمود ${j+1}</text>`;
+    h+=`<text x="320" y="${y0+H+60}" ${FT} font-size="26" fill="#f1d48a" text-anchor="middle">a${sub(sel[0]+1)}${sub(sel[1]+1)} = ${NUM(M[sel[0]][sel[1]])}</text>`;
+    s.innerHTML=h;o.o.textContent=m+' × '+n;o.c.textContent=m*n;o.e.textContent='a'+sub(sel[0]+1)+sub(sel[1]+1)+' = '+NUM(M[sel[0]][sel[1]]);o.t.textContent=type()}
+  s.addEventListener('click',e=>{const t=e.target.closest('[data-c]');if(t){sel=t.dataset.c.split(',').map(Number);draw()}});
+  G();draw()}},
+
+/* ---------- ch3: add, subtract, scalar ---------- */
+matops:{t:'مختبر جمع المصفوفات وضربها في عدد',s:'كل عنصر في الناتج يُحسب من العنصرين المتناظرين',init(){
+  const s=svg('0 0 680 420');let A=[[4,-2],[-3,10]],B=[[4,-1],[3,2]],k=-3,op='+',sel=[0,0];
+  const c0=card('العملية');const bb=btns(c0,[['A + B',b=>set('+',b),'on'],['A − B',b=>set('-',b)],['k · A',b=>set('k',b)]]);
+  function set(x,b){op=x;[...bb.children].forEach(y=>y.classList.toggle('on',y===b));draw()}
+  const ck=card('العدد الثابت k');slider(ck,'k',-5,5,1,k,'',v=>{k=v;draw()});
+  const c1=card('المصفوفة A');mgrid(c1,A,draw);const c2=card('المصفوفة B');mgrid(c2,B,draw);
+  const o=ro(card('العنصر المختار في الناتج'),[['p','موقعه'],['v','حسابه']]);
+  sum('<p>الجمع والطرح: <b>العنصر مع نظيره</b> في الموقع نفسه، ويشترط أن تكون الرتبة نفسها.</p><p>الضرب في عدد k: نضرب <b>كل</b> عنصر في k.</p><p>المسي أي عنصر في الناتج لترَي حسابه.</p>');
+  function R(i,j){return op==='+'?A[i][j]+B[i][j]:op==='-'?A[i][j]-B[i][j]:k*A[i][j]}
+  function draw(){let h='';const cw=62,ch=56,y0=150;const sm=(x,M,lab,hl,col)=>{let g=`<text x="${x+cw}" y="${y0-24}" ${FT} font-size="24" fill="${col}" text-anchor="middle">${lab}</text>`+bracket(x-8,y0-8,2*cw+16,2*ch+16,'#e8f6fa');
+      M.forEach((r,i)=>r.forEach((v,j)=>{const on=hl&&i===sel[0]&&j===sel[1];if(on)g+=`<rect x="${x+j*cw+4}" y="${y0+i*ch+4}" width="${cw-8}" height="${ch-8}" rx="10" fill="${col}"/>`;
+        g+=`<text x="${x+j*cw+cw/2}" y="${y0+i*ch+ch/2+9}" font-family="Inter" font-weight="700" font-size="24" fill="${on?'#031827':'#fff'}" text-anchor="middle">${NUM(v)}</text>`}));return g};
+    const Rm=[[R(0,0),R(0,1)],[R(1,0),R(1,1)]];
+    if(op==='k'){h+=`<text x="90" y="${y0+ch+10}" font-family="Inter" font-weight="700" font-size="34" fill="#f1d48a" text-anchor="middle">${NUM(k)}</text><text x="130" y="${y0+ch+10}" font-size="30" fill="#fff" text-anchor="middle">·</text>`;
+      h+=sm(160,A,'A',1,'#ff7a6b');h+=`<text x="${300+20}" y="${y0+ch+10}" font-size="34" fill="#fff" text-anchor="middle">=</text>`;h+=sm(370,Rm,'k A',1,'#86efac');}
+    else{h+=sm(40,A,'A',1,'#ff7a6b');h+=`<text x="205" y="${y0+ch+10}" font-size="36" fill="#fff" text-anchor="middle">${op==='+'?'+':'−'}</text>`;h+=sm(250,B,'B',1,'#5fb4f0');
+      h+=`<text x="415" y="${y0+ch+10}" font-size="36" fill="#fff" text-anchor="middle">=</text>`;h+=sm(460,Rm,op==='+'?'A + B':'A − B',1,'#86efac')}
+    for(let i=0;i<2;i++)for(let j=0;j<2;j++){const x=(op==='k'?370:460)+j*cw;h+=`<rect x="${x}" y="${y0+i*ch}" width="${cw}" height="${ch}" fill="transparent" data-c="${i},${j}" style="cursor:pointer"/>`}
+    const i=sel[0],j=sel[1],calc=op==='k'?`${NUM(k)} × (${NUM(A[i][j])}) = ${NUM(R(i,j))}`:`${NUM(A[i][j])} ${op==='+'?'+':'−'} (${NUM(B[i][j])}) = ${NUM(R(i,j))}`;
+    h+=`<text x="340" y="360" ${FT} font-size="28" fill="#f1d48a" text-anchor="middle">${calc}</text>`;
+    s.innerHTML=h;o.p.textContent='الصف '+(i+1)+' ، العمود '+(j+1);o.v.textContent=calc}
+  s.addEventListener('click',e=>{const t=e.target.closest('[data-c]');if(t){sel=t.dataset.c.split(',').map(Number);draw()}});
+  draw()}},
+
+/* ---------- ch3: matrix multiplication ---------- */
+matmul:{t:'مختبر ضرب المصفوفات',s:'صف من الأولى × عمود من الثانية = عنصر واحد في الناتج',init(){
+  const s=svg('0 0 760 460');let m=2,n=2,t=2,A=[[6,-3],[-10,-2]],B=[[-5,-4],[3,3]],sel=[0,0],play=null;
+  const c0=card('الرتب');slider(c0,'صفوف A',1,3,1,m,'',v=>{m=v;fit();draw()});slider(c0,'أعمدة A = صفوف B',1,3,1,n,'',v=>{n=v;fit();draw()});slider(c0,'أعمدة B',1,3,1,t,'',v=>{t=v;fit();draw()});
+  btns(c0,[['▶ خطوة بخطوة',b=>{if(play){clearInterval(play);play=null;b.textContent='▶ خطوة بخطوة';return}b.textContent='⏸ إيقاف';play=setInterval(()=>{let k=sel[0]*t+sel[1]+1;if(k>=m*t)k=0;sel=[Math.floor(k/t),k%t];draw()},1400)}],['مثال الكتاب 2',()=>{m=2;n=2;t=2;A=[[6,-3],[-10,-2]];B=[[-5,-4],[3,3]];G();draw()},'alt']]);
+  const c1=card('المصفوفة A');const g1=$('div');c1.append(g1);const c2=card('المصفوفة B');const g2=$('div');c2.append(g2);
+  const o=ro(card('العنصر المختار'),[['p','الموقع'],['r','الرتبة'],['v','الحساب']]);
+  sum('<p>نضرب عناصر <b>الصف i</b> من A في عناصر <b>العمود j</b> من B بالترتيب (الأول بالأول، الثاني بالثاني…) ثم نجمع، فنحصل على العنصر في الموقع (i , j).</p><p>الشرط: أعمدة A = صفوف B ، ورتبة الناتج = صفوف A × أعمدة B.</p>');
+  function fit(){const f=(M,r,c)=>{const N=[];for(let i=0;i<r;i++){N.push([]);for(let j=0;j<c;j++)N[i].push(M[i]&&M[i][j]!=null?M[i][j]:Math.round(Math.random()*8-3))}return N};A=f(A,m,n);B=f(B,n,t);if(sel[0]>=m)sel[0]=0;if(sel[1]>=t)sel[1]=0;G()}
+  function G(){g1.innerHTML='';g2.innerHTML='';mgrid(g1,A,draw);mgrid(g2,B,draw)}
+  function draw(){const cw=58,ch=52;let h='';const C=A.map(r=>B[0].map((_,j)=>r.reduce((s,v,k)=>s+v*B[k][j],0)));
+    const y0=80+(3-Math.max(m,n))*ch/2,wA=n*cw,wB=t*cw,xA=40,xB=xA+wA+60,xC=xB+wB+70;
+    const mat=(x,y,M,f,lab,col)=>{let g=`<text x="${x+M[0].length*cw/2}" y="${y-22}" ${FT} font-size="22" fill="${col}" text-anchor="middle">${lab}</text>`+bracket(x-8,y-8,M[0].length*cw+16,M.length*ch+16,'#e8f6fa');
+      M.forEach((r,i)=>r.forEach((v,j)=>{const on=f(i,j);if(on)g+=`<rect x="${x+j*cw+3}" y="${y+i*ch+3}" width="${cw-6}" height="${ch-6}" rx="10" fill="${col}"/>`;
+        g+=`<text x="${x+j*cw+cw/2}" y="${y+i*ch+ch/2+8}" font-family="Inter" font-weight="700" font-size="21" fill="${on?'#031827':'#fff'}" text-anchor="middle">${NUM(v)}</text>`}));return g};
+    h+=mat(xA,y0,A,(i)=>i===sel[0],'A  ('+m+'×'+n+')','#ff7a6b');h+=`<text x="${xB-30}" y="${y0+Math.max(m,n)*ch/2}" font-size="30" fill="#fff" text-anchor="middle">·</text>`;
+    h+=mat(xB,y0,B,(i,j)=>j===sel[1],'B  ('+n+'×'+t+')','#5fb4f0');h+=`<text x="${xC-35}" y="${y0+Math.max(m,n)*ch/2+8}" font-size="30" fill="#fff" text-anchor="middle">=</text>`;
+    h+=mat(xC,y0,C,(i,j)=>i===sel[0]&&j===sel[1],'AB  ('+m+'×'+t+')','#86efac');
+    for(let i=0;i<m;i++)for(let j=0;j<t;j++)h+=`<rect x="${xC+j*cw}" y="${y0+i*ch}" width="${cw}" height="${ch}" fill="transparent" data-c="${i},${j}" style="cursor:pointer"/>`;
+    const [i,j]=sel,terms=A[i].map((v,k)=>`(${NUM(v)})(${NUM(B[k][j])})`).join(' + '),calc=terms+' = '+NUM(C[i][j]);
+    h+=`<text x="380" y="410" ${FT} font-size="${calc.length>44?20:25}" fill="#f1d48a" text-anchor="middle">c${sub(i+1)}${sub(j+1)} = ${calc}</text>`;
+    s.innerHTML=h;o.p.textContent='الصف '+(i+1)+' × العمود '+(j+1);o.r.textContent='('+m+'×'+n+')('+n+'×'+t+') → '+m+'×'+t;o.v.textContent=NUM(C[i][j])}
+  s.addEventListener('click',e=>{const q=e.target.closest('[data-c]');if(q){sel=q.dataset.c.split(',').map(Number);draw()}});
+  G();draw();return ()=>{if(play)clearInterval(play)}}},
+
+/* ---------- ch3: determinants & triangle area ---------- */
+det:{t:'مختبر المحددات ومساحة المثلث',s:'قاعدة الأقطار خطوة بخطوة، ومساحة المثلث من إحداثيات رؤوسه',init(){
+  const s=svg('0 0 680 480');s.style.touchAction='none';let mode='3',M2=[[5,-4],[8,9]],M3=[[4,-8,3],[-3,2,6],[-4,5,9]],T=[[0,0],[4,12],[-2,8]],drag=-1;
+  const c0=card('النوع');const bb=btns(c0,[['محدد 2×2',b=>set('2',b)],['محدد 3×3',b=>set('3',b),'on'],['مساحة مثلث',b=>set('t',b)]]);
+  const cg=card('العناصر');const gw=$('div');cg.append(gw);
+  const o=ro(card('النتيجة'),[['a','القطر الرئيس (+)'],['b','القطر الآخر (−)'],['d','قيمة المحدد'],['s','المساحة']]);
+  sum('<p><b>2×2:</b> ad − cb. <b>3×3:</b> نكرر العمودين الأول والثاني، نجمع نواتج الأقطار الحمراء ونطرح نواتج الأقطار الزرقاء.</p><p><b>مساحة المثلث</b> = ½ |المحدد| بعد كتابة كل رأس صفاً (x , y , 1). اسحبي رؤوس المثلث!</p>');
+  function set(x,b){mode=x;[...bb.children].forEach(y=>y.classList.toggle('on',y===b));G();draw()}
+  function G(){gw.innerHTML='';if(mode==='2')mgrid(gw,M2,draw);else if(mode==='3')mgrid(gw,M3,draw);else{const Q=T.map(p=>[p[0],p[1]]);mgrid(gw,Q,()=>{Q.forEach((p,i)=>{T[i][0]=p[0];T[i][1]=p[1]});draw()})}}
+  const d3=M=>{const p=[0,1,2].map(k=>M[0][k]*M[1][(k+1)%3]*M[2][(k+2)%3]),q=[0,1,2].map(k=>M[2][k]*M[1][(k+1)%3]*M[0][(k+2)%3]);return{p,q,d:p.reduce((a,b)=>a+b)-q.reduce((a,b)=>a+b)}};
+  function draw(){let h='';
+    if(mode==='2'){const [[a,b],[c,d]]=M2,x0=220,y0=120,cw=110,ch=90;h+=`<line x1="${x0-10}" y1="${y0-10}" x2="${x0-10}" y2="${y0+2*ch+10}" stroke="#fff" stroke-width="3"/><line x1="${x0+2*cw+10}" y1="${y0-10}" x2="${x0+2*cw+10}" y2="${y0+2*ch+10}" stroke="#fff" stroke-width="3"/>`;
+      h+=`<line x1="${x0+20}" y1="${y0+15}" x2="${x0+2*cw-20}" y2="${y0+2*ch-15}" stroke="#ff7a6b" stroke-width="4" opacity=".8"/><line x1="${x0+2*cw-20}" y1="${y0+15}" x2="${x0+20}" y2="${y0+2*ch-15}" stroke="#5fb4f0" stroke-width="4" opacity=".8" stroke-dasharray="10 7"/>`;
+      M2.forEach((r,i)=>r.forEach((v,j)=>h+=`<text x="${x0+j*cw+cw/2}" y="${y0+i*ch+ch/2+12}" font-family="Inter" font-weight="700" font-size="34" fill="#fff" text-anchor="middle" paint-order="stroke" stroke="#062236" stroke-width="6">${NUM(v)}</text>`));
+      h+=`<text x="340" y="400" ${FT} font-size="28" fill="#f1d48a" text-anchor="middle">(${NUM(a)})(${NUM(d)}) − (${NUM(c)})(${NUM(b)}) = ${NUM(a*d-c*b)}</text>`;
+      o.a.textContent=NUM(a*d);o.b.textContent=NUM(c*b);o.d.textContent=NUM(a*d-c*b);o.s.textContent='—'}
+    else if(mode==='3'){const r=d3(M3),cw=84,ch=70,x0=130,y0=90,C=M3.map(r=>r.concat(r.slice(0,2)));
+      h+=`<line x1="${x0-10}" y1="${y0-6}" x2="${x0-10}" y2="${y0+3*ch+6}" stroke="#fff" stroke-width="3"/><line x1="${x0+3*cw+4}" y1="${y0-6}" x2="${x0+3*cw+4}" y2="${y0+3*ch+6}" stroke="#fff" stroke-width="3"/>`;
+      const cx=j=>x0+j*cw+cw/2,cy=i=>y0+i*ch+ch/2;
+      for(let k=0;k<3;k++){h+=`<line x1="${cx(k)-25}" y1="${cy(0)-20}" x2="${cx(k+2)+25}" y2="${cy(2)+20}" stroke="#ff7a6b" stroke-width="3.5" opacity=".75"/>`;h+=`<line x1="${cx(k+2)+25}" y1="${cy(0)-20}" x2="${cx(k)-25}" y2="${cy(2)+20}" stroke="#5fb4f0" stroke-width="3.5" opacity=".75" stroke-dasharray="9 6"/>`}
+      C.forEach((r,i)=>r.forEach((v,j)=>h+=`<text x="${cx(j)}" y="${cy(i)+10}" font-family="Inter" font-weight="700" font-size="28" fill="${j<3?'#fff':'#8fbfe6'}" text-anchor="middle" paint-order="stroke" stroke="#062236" stroke-width="6">${NUM(v)}</text>`));
+      h+=`<text x="340" y="355" ${FT} font-size="22" fill="#ff9d91" text-anchor="middle">${r.p.map(NUM).join(' + ').replace(/\+ −/g,'− ')} = ${NUM(r.p.reduce((a,b)=>a+b))}</text>`;
+      h+=`<text x="340" y="390" ${FT} font-size="22" fill="#9fd0f5" text-anchor="middle">${r.q.map(NUM).join(' + ').replace(/\+ −/g,'− ')} = ${NUM(r.q.reduce((a,b)=>a+b))}</text>`;
+      h+=`<text x="340" y="435" ${FT} font-size="28" fill="#f1d48a" text-anchor="middle">|A| = ${NUM(r.p.reduce((a,b)=>a+b))} − (${NUM(r.q.reduce((a,b)=>a+b))}) = ${NUM(r.d)}</text>`;
+      o.a.textContent=NUM(r.p.reduce((a,b)=>a+b));o.b.textContent=NUM(r.q.reduce((a,b)=>a+b));o.d.textContent=NUM(r.d);o.s.textContent='—'}
+    else{const P=plane(480,480,-8,14,-4,18);h+=`<g transform="translate(10,0)">${P.g}`;const X=P.X,Y=P.Y;
+      h+=`<polygon points="${T.map(p=>X(p[0])+','+Y(p[1])).join(' ')}" fill="#86efac" fill-opacity=".18" stroke="#86efac" stroke-width="3"/>`;
+      T.forEach((p,i)=>h+=`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="11" fill="#f1d48a" stroke="#062236" stroke-width="2" data-v="${i}" style="cursor:grab"/><text x="${X(p[0])+14}" y="${Y(p[1])-12}" ${FT} font-size="19" fill="#fff" paint-order="stroke" stroke="#062236" stroke-width="5">(${NUM(p[0])} , ${NUM(p[1])})</text>`);
+      h+='</g>';const r=d3(T.map(p=>[p[0],p[1],1]));
+      h+=`<text x="600" y="200" ${FT} font-size="22" fill="#f1d48a" text-anchor="middle">½ |${NUM(r.d)}|</text><text x="600" y="240" ${FT} font-size="26" fill="#86efac" text-anchor="middle">= ${NUM(Math.abs(r.d)/2)}</text>`;
+      o.a.textContent=NUM(r.p.reduce((a,b)=>a+b));o.b.textContent=NUM(r.q.reduce((a,b)=>a+b));o.d.textContent=NUM(r.d);o.s.textContent=NUM(Math.abs(r.d)/2)+' وحدة²'}
+    s.innerHTML=h}
+  const toP=e=>{const R=s.getBoundingClientRect(),sx=(e.clientX-R.left)/R.width*680-10,sy=(e.clientY-R.top)/R.height*480;return[Math.round(-8+sx/480*22),Math.round(18-sy/480*22)]};
+  s.addEventListener('pointerdown',e=>{const v=e.target.closest('[data-v]');if(v&&mode==='t'){drag=+v.dataset.v;s.setPointerCapture(e.pointerId)}});
+  s.addEventListener('pointermove',e=>{if(drag<0)return;const p=toP(e);p[0]=Math.max(-8,Math.min(14,p[0]));p[1]=Math.max(-4,Math.min(18,p[1]));T[drag]=p;draw()});
+  const up=()=>{if(drag>=0){drag=-1;G()}};s.addEventListener('pointerup',up);s.addEventListener('pointercancel',up);
+  G();draw()}},
+
+/* ---------- ch3: Cramer's rule ---------- */
+cramer:{t:'مختبر قاعدة كرامر',s:'حل معادلتين بالمحددات = نقطة تقاطع المستقيمين',init(){
+  const s=svg('0 0 640 520');let E=[[5,-6,15],[3,4,-29]];
+  const c1=card('المعادلة الأولى  ax + by = m');const g1=$('div');c1.append(g1);
+  const c2=card('المعادلة الثانية  fx + qy = n');const g2=$('div');c2.append(g2);
+  btns(c2,[['مثال الكتاب 2',()=>{E=[[5,-6,15],[3,4,-29]];G();draw()}],['مثال الكتاب 3',()=>{E=[[3,2,0],[1,-1,-5]];G();draw()},'alt'],['متوازيان',()=>{E=[[1,2,4],[2,4,2]];G();draw()},'alt']]);
+  const o=ro(card('المحددات والحل'),[['c','|C|'],['x','|Cx|'],['y','|Cy|'],['s','الحل']]);
+  sum('<p><b>|C|</b> من المعاملات فقط. لإيجاد <b>x</b> نضع الثوابت مكان عمود x ، ولإيجاد <b>y</b> مكان عمود y ، ثم نقسم على |C|.</p><p>الحل هو <b>نقطة تقاطع</b> المستقيمين. إذا كان |C| = 0 فالمستقيمان متوازيان أو منطبقان ولا تصلح القاعدة.</p>');
+  function G(){g1.innerHTML='';g2.innerHTML='';const r1=[E[0]],r2=[E[1]];mgrid(g1,r1,()=>{E[0]=r1[0];draw()});mgrid(g2,r2,()=>{E[1]=r2[0];draw()})}
+  function draw(){const [[a,b,m],[f,q,n]]=E,C=a*q-f*b,Cx=m*q-n*b,Cy=a*n-f*m;const P=plane(460,460,-10,10,-10,10);let h=`<g transform="translate(10,10)">${P.g}`;const X=P.X,Y=P.Y;
+    const line=(A,B,K,col)=>{let pts=[];if(Math.abs(B)>1e-9){pts=[[-10,(K-A*-10)/B],[10,(K-A*10)/B]]}else if(Math.abs(A)>1e-9){pts=[[K/A,-10],[K/A,10]]}else return '';return `<line x1="${X(pts[0][0])}" y1="${Y(pts[0][1])}" x2="${X(pts[1][0])}" y2="${Y(pts[1][1])}" stroke="${col}" stroke-width="3.5"/>`};
+    h+=`<clipPath id="cpc"><rect x="0" y="0" width="460" height="460"/></clipPath><g clip-path="url(#cpc)">`+line(a,b,m,'#ff7a6b')+line(f,q,n,'#5fb4f0')+'</g>';
+    if(C){const x=Cx/C,y=Cy/C;if(Math.abs(x)<=10&&Math.abs(y)<=10)h+=`<circle cx="${X(x)}" cy="${Y(y)}" r="9" fill="#f1d48a" stroke="#062236" stroke-width="2"/><text x="${X(x)+14}" y="${Y(y)-12}" ${FT} font-size="20" fill="#fff" paint-order="stroke" stroke="#062236" stroke-width="5">(${FR(x)} , ${FR(y)})</text>`}
+    h+='</g>';const eq=(A,B,K)=>`${NUM(A)}x ${B<0?'−':'+'} ${NUM(Math.abs(B))}y = ${NUM(K)}`;
+    h+=`<text x="480" y="40" ${FT} font-size="19" fill="#ff9d91" direction="ltr">${eq(a,b,m)}</text><text x="480" y="70" ${FT} font-size="19" fill="#9fd0f5" direction="ltr">${eq(f,q,n)}</text>`;
+    s.innerHTML=h;o.c.textContent=`(${NUM(a)})(${NUM(q)}) − (${NUM(f)})(${NUM(b)}) = ${NUM(C)}`;o.x.textContent=NUM(Cx);o.y.textContent=NUM(Cy);
+    o.s.textContent=C?`x = ${FR(Cx/C)} ، y = ${FR(Cy/C)}`:'|C| = 0 : لا تصلح القاعدة'}
+  G();draw()}},
 };
 
 /* ---------- interactive viewer for every function graph (svg.pl[data-fx]) ---------- */
