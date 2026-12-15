@@ -556,4 +556,10 @@ function openGraph(el){
   draw()}
 document.addEventListener('click',e=>{const g=e.target.closest('svg.pl[data-fx]');if(g&&!g.closest('.th')&&!document.body.classList.contains('drawing'))openGraph(g)});
 
+
+/* deep link: index.html#lab=KEY opens that lab directly (used by the QR codes in the printed copy) */
+function hashLab(){const m=location.hash.match(/lab=([A-Za-z0-9_]+)/);if(!m||!LABS[m[1]])return;
+  const b=document.querySelector('#pages [data-lab="'+m[1]+'"]');if(b){const w=b.closest('.pw')||b;w.scrollIntoView({block:'start'})}open(m[1])}
+window.addEventListener('hashchange',hashLab);
+if(document.readyState==='complete')setTimeout(hashLab,300);else window.addEventListener('load',()=>setTimeout(hashLab,300));
 }

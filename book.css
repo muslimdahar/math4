@@ -163,3 +163,22 @@ table.t.sm{font-size:13.5px}table.t.sm td{padding:2px 8px}table.t.sm th{padding:
 .stab{direction:ltr;unicode-bidi:isolate;position:fixed;top:50%;right:200px;transform:translateY(-50%);z-index:16;width:26px;height:64px;border:0;border-radius:12px 0 0 12px;background:#0a2440;color:#f1d48a;font:700 26px/1 Inter,sans-serif;cursor:pointer;box-shadow:-3px 0 10px rgba(0,0,0,.25);transition:right .25s;padding:0;display:flex;align-items:center;justify-content:center}
 .stab.off{right:0}.stab:hover{color:#fff}
 @media print{.stab{display:none}}
+
+/* ---------- printed copy: one A4 sheet per page, QR codes on the labs ---------- */
+.labbtn .qr{display:none}
+@media print{
+  @page{size:A4;margin:0}
+  html,body{background:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .bar,.side,.tools,.stab,.lab,.gv{display:none!important}
+  .scroller{position:static!important;overflow:visible!important;padding:0!important;height:auto!important}
+  #pages{padding:0!important;margin:0!important}
+  .pw{width:794px!important;height:1123px!important;margin:0!important;break-after:page;page-break-after:always;overflow:hidden}
+  .pw>.page{transform:none!important;box-shadow:none!important}
+  .labbtn .go{display:none!important}
+  .labbtn .qr{display:flex;flex-direction:column;align-items:center;gap:2px;margin-right:auto}
+  .labbtn .qr svg{width:74px;height:74px;background:#fff;padding:3px;border-radius:6px}
+  .labbtn .qr em{font:600 9.5px "IBM Plex Sans Arabic",sans-serif;font-style:normal;color:#fff;white-space:nowrap}
+  svg.pl .plz{display:none}
+}
+.lab .stage svg{direction:ltr}
+.lab .mg input{direction:ltr;unicode-bidi:plaintext}

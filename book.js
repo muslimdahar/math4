@@ -107,3 +107,7 @@ document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key==='z'){
 if(innerWidth<=820)side.classList.add('off');syncTab();
 setMode('hand');
 }
+
+/* print + offline */
+{const bp=document.getElementById('bPrint');if(bp)bp.onclick=()=>window.print();}
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude|anthropic/.test(location.hostname)){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
