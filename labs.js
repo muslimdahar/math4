@@ -212,4 +212,80 @@ transform:{t:'مختبر التحويلات الهندسية',s:'انسحاب ي
   draw()}}
 
 };
+
+/* ---------- interactive viewer for every function graph (svg.pl[data-fx]) ---------- */
+const NICE=[0.1,0.2,0.25,0.5,1,2,5,10,20,25,50,100];
+const nice=r=>NICE.find(c=>c>=r)||100;
+function openGraph(el){
+  let D;try{D=JSON.parse(el.dataset.fx)}catch(e){return}
+  let ttl='';
+  for(let a=el.parentNode;a&&a.classList&&!a.classList.contains('page');a=a.parentNode){
+    const q=a.matches('figure')?a.querySelector('figcaption'):a.matches('tr')?null:a.querySelector('.qq,summary,figcaption');
+    if(a.matches('tr')){ttl=[...a.cells].slice(0,2).map(c=>c.textContent.trim()).join(' : ');break}
+    if(q){ttl=q.textContent.replace(/\s+/g,' ').trim();break}}
+  lab.querySelector('header b').textContent='الرسم التفاعلي';
+  lab.querySelector('header small').textContent=ttl.length>90?ttl.slice(0,90)+'…':(ttl||'حرّكي النقطة على المنحني واقرئي القيم');
+  stage.innerHTML='';panel.innerHTML='';lab.classList.add('open');
+  const [X0,X1]=D.x,[Y0,Y1]=D.y,W=640,H=Math.round(640*D.a);
+  const s=svg(`0 0 ${W} ${H}`);s.style.touchAction='none';s.style.userSelect='none';s.style.webkitUserSelect='none';
+  let vx=[X0,X1],vy=[Y0,Y1],xc=X0+(X1-X0)*0.6,show=D.c.map(()=>true);
+  const nC=D.c.length;
+  /* value of curve k (or segs) at x */
+  const val=(k,x)=>{if(k<0){for(const g of D.s){const a=Math.min(g[0],g[2]),b=Math.max(g[0],g[2]);if(g[1]===g[3]&&x>=a-1e-9&&x<b-1e-9)return g[1]}return null}
+    const i=Math.round((x-X0)/D.dx);const y=D.c[k].y[i];return y==null?null:y};
+  const curves=D.c.map((c,k)=>({k,c:c.c,l:c.l||(c.d?'الدالة الأم':(nC>1&&D.c.filter(z=>!z.d).length>1?'الدالة '+(k+1):'f(x)')),d:c.d}));
+  if(D.s.length)curves.push({k:-1,c:D.s[0][4],l:'f(x)',d:0});
+  /* panel */
+  const c1=card('حرّكي النقطة');
+  const sl=slider(c1,'x',X0,X1,D.dx,+xc.toFixed(3),'',v=>{xc=v;draw()});
+  btns(c1,[['−',()=>step(-1)],['+',()=>step(1)]]);
+  function step(d){const st=D.dx<0.1?0.1:D.dx;xc=Math.min(X1,Math.max(X0,Math.round((xc+d*st)/st)*st));sl.set(+xc.toFixed(3))}
+  const o=ro(card('القراءات'),[['x','x']].concat(curves.map((c,i)=>['c'+i,`<span style="display:inline-block;width:18px;height:4px;border-radius:2px;background:${c.c};vertical-align:middle;margin-left:6px;${c.d?'opacity:.6':''}"></span>`+c.l])));
+  const c3=card('التكبير');
+  btns(c3,[['🔍 تكبير',()=>zoom(0.6)],['تصغير',()=>zoom(1/0.6)],['الأصل',()=>{vx=[X0,X1];vy=[Y0,Y1];draw()}]]);
+  if(curves.length>1){const c4=card('إظهار / إخفاء');btns(c4,curves.map((c,i)=>[c.l,b=>{if(c.k>=0){show[c.k]=!show[c.k];b.classList.toggle('on',show[c.k]);draw()}},'on']))}
+  const kp=D.p.filter(p=>p[3]);if(kp.length){const c5=card('نقاط مهمة');const kb=btns(c5,kp.slice(0,8).map(p=>['('+NUM(p[0])+' , '+NUM(p[1])+')',()=>{xc=p[0];sl.set(p[0])}]));[...kb.children].forEach(b=>{b.dir='ltr';b.style.unicodeBidi='isolate'})}
+  sum('<p>اسحبي بإصبعك أو بالقلم على الرسم لتتحرك النقطة على المنحني، وتظهر قيمة <b>f(x)</b> مباشرة.</p><p>إذا ظهرت <b>غير معرّفة</b> فإن x خارج مجال الدالة.</p>');
+  function zoom(f){const cx=xc,cy=(()=>{for(const c of curves){const y=val(c.k,xc);if(y!=null&&(c.k<0||show[c.k]))return y}return (vy[0]+vy[1])/2})();
+    let wx=(vx[1]-vx[0])*f,wy=(vy[1]-vy[0])*f;if(wx>X1-X0){wx=X1-X0;wy=Y1-Y0}if(wx<(X1-X0)/8)return;
+    vx=[cx-wx/2,cx+wx/2];vy=[cy-wy/2,cy+wy/2];
+    if(vx[0]<X0)vx=[X0,X0+wx];if(vx[1]>X1)vx=[X1-wx,X1];if(vy[0]<Y0)vy=[Y0,Y0+wy];if(vy[1]>Y1)vy=[Y1-wy,Y1];draw()}
+  function draw(){
+    const [a,b]=vx,[c,d]=vy,PX=x=>(x-a)/(b-a)*W,PY=y=>H-(y-c)/(d-c)*H;
+    const gx=nice((b-a)/16),gy=nice((d-c)/16*D.a),lx=(b-a)/gx>9?gx*2:gx,ly=(d-c)/gy>9?gy*2:gy;let h='';
+    for(let x=Math.ceil(a/gx)*gx;x<=b+1e-9;x+=gx)h+=`<line x1="${PX(x)}" y1="0" x2="${PX(x)}" y2="${H}" stroke="#123a57"/>`;
+    for(let y=Math.ceil(c/gy)*gy;y<=d+1e-9;y+=gy)h+=`<line x1="0" y1="${PY(y)}" x2="${W}" y2="${PY(y)}" stroke="#123a57"/>`;
+    const ax=Math.min(H-2,Math.max(2,PY(0))),ay=Math.min(W-2,Math.max(2,PX(0)));
+    h+=`<line x1="0" y1="${ax}" x2="${W}" y2="${ax}" stroke="#8fbfe6" stroke-width="2"/><line x1="${ay}" y1="0" x2="${ay}" y2="${H}" stroke="#8fbfe6" stroke-width="2"/>`;
+    for(let x=Math.ceil(a/lx)*lx;x<=b+1e-9;x+=lx){const r=Math.round(x*100)/100;if(Math.abs(r)>1e-9&&PX(x)>10&&PX(x)<W-16)h+=`<text x="${PX(x)}" y="${Math.min(H-4,ax+17)}" fill="#8fbfe6" font-size="13" text-anchor="middle" font-family="Inter">${NUM(r)}</text>`}
+    for(let y=Math.ceil(c/ly)*ly;y<=d+1e-9;y+=ly){const r=Math.round(y*100)/100;if(Math.abs(r)>1e-9&&PY(y)>14&&PY(y)<H-6)h+=`<text x="${Math.max(24,ay-6)}" y="${PY(y)+4}" fill="#8fbfe6" font-size="13" text-anchor="end" font-family="Inter">${NUM(r)}</text>`}
+    h+=`<text x="${W-12}" y="${ax-8}" ${FT} font-size="18" fill="#cfe6fb">x</text><text x="${ay+8}" y="16" ${FT} font-size="18" fill="#cfe6fb">y</text>`;
+    const col=c=>({'#c0392b':'#ff7a6b','#1d6fa5':'#5fb4f0','#082a4d':'#cfe6fb','#15803d':'#4ade80','#d9a94e':'#f1d48a'})[c]||c;
+    D.c.forEach((cv,k)=>{if(!show[k])return;let p='',pen=false,py=null;const jump=(Y1-Y0)*0.45;
+      cv.y.forEach((y,i)=>{const x=X0+i*D.dx;if(y==null){pen=false;return}
+        if(pen&&(Math.abs(y-py)>jump||cv.b.some(q=>x-D.dx<q&&q<=x)))pen=false;
+        p+=(pen?'L':'M')+PX(x).toFixed(1)+' '+PY(y).toFixed(1);pen=true;py=y});
+      h+=`<path d="${p}" fill="none" stroke="${col(cv.c)}" stroke-width="${cv.d?2.5:3.6}" ${cv.d?'stroke-dasharray="8 7" opacity=".75"':''} stroke-linejoin="round"/>`});
+    D.s.forEach(g=>{h+=`<line x1="${PX(g[0])}" y1="${PY(g[1])}" x2="${PX(g[2])}" y2="${PY(g[3])}" stroke="${col(g[4])}" stroke-width="3.6"/>`});
+    D.p.forEach(p=>{h+=`<circle cx="${PX(p[0])}" cy="${PY(p[1])}" r="6" fill="${p[3]?col(p[2]):'#062236'}" stroke="${col(p[2])}" stroke-width="2.5"/>`});
+    D.n.forEach(n=>{h+=`<text x="${PX(n[0])}" y="${PY(n[1])}" ${FT} font-size="17" fill="${col(n[3])}" text-anchor="${n[4]}" paint-order="stroke" stroke="#062236" stroke-width="5">${n[2]}</text>`});
+    /* tracer */
+    o.x.textContent=NUM(xc);
+    h+=`<line x1="${PX(xc)}" y1="0" x2="${PX(xc)}" y2="${H}" stroke="#86efac" stroke-width="1.5" stroke-dasharray="5 5" opacity=".7"/>`;
+    curves.forEach((cv,i)=>{const on=cv.k<0||show[cv.k];const y=on?val(cv.k,xc):null;
+      o['c'+i].textContent=!on?'مخفي':y==null?'غير معرّفة':'f('+NUM(xc)+') = '+NUM(y);
+      if(y!=null){h+=`<line x1="${ay}" y1="${PY(y)}" x2="${PX(xc)}" y2="${PY(y)}" stroke="#86efac" stroke-dasharray="5 5" opacity=".7"/><circle cx="${PX(xc)}" cy="${PY(y)}" r="8" fill="#86efac" stroke="#062236" stroke-width="2"/>`;
+        const tx=PX(xc)>W-150?PX(xc)-12:PX(xc)+12,an=PX(xc)>W-150?'end':'start',ty=Math.max(20,Math.min(H-8,PY(y)-12));
+        h+=`<text x="${tx}" y="${ty}" font-family="Inter" font-size="15" font-weight="700" fill="#eafff1" text-anchor="${an}" paint-order="stroke" stroke="#062236" stroke-width="5" direction="ltr">(${NUM(xc)} , ${NUM(y)})</text>`}});
+    s.innerHTML=h}
+  /* drag on graph */
+  const toX=e=>{const r=s.getBoundingClientRect();return vx[0]+(e.clientX-r.left)/r.width*(vx[1]-vx[0])};
+  let dn=false;const mv=e=>{let x=toX(e);x=Math.min(X1,Math.max(X0,x));const st=D.dx<0.1?0.1:D.dx;x=Math.round(x/st)*st;
+    for(const p of D.p)if(Math.abs(p[0]-x)<(vx[1]-vx[0])/60)x=p[0];xc=x;sl.set(+x.toFixed(3))};
+  s.addEventListener('pointerdown',e=>{dn=true;s.setPointerCapture(e.pointerId);mv(e)});
+  s.addEventListener('pointermove',e=>{if(dn)mv(e)});
+  s.addEventListener('pointerup',()=>dn=false);s.addEventListener('pointercancel',()=>dn=false);
+  draw()}
+document.addEventListener('click',e=>{const g=e.target.closest('svg.pl[data-fx]');if(g&&!g.closest('.th')&&!document.body.classList.contains('drawing'))openGraph(g)});
+
 }
