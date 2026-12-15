@@ -209,7 +209,129 @@ transform:{t:'مختبر التحويلات الهندسية',s:'انسحاب ي
     const coef=(p==='ab'&&A>1?A:'');o.e.textContent='y = '+(neg?'−':'')+coef+body+(k0?(k0>0?' + '+k0:' − '+(-k0)):'');
     o.v.textContent=pf.pt+' ('+NUM(h0)+' , '+NUM(k0)+')';o.d.textContent='R';
     o.r.textContent=p==='cu'?'R':(neg?'(−∞ , '+NUM(k0)+']':'['+NUM(k0)+' , ∞)')}
-  draw()}}
+  draw()}},
+/* ================= الفصل الثاني: المثلثات ================= */
+/* ---------- radian ---------- */
+radian:{t:'مختبر الزاوية نصف القطرية',s:'L = rθ ، وتحويل الدرجات إلى راديان',init(){
+  const s=svg('0 0 600 600');let D=90,r=3;
+  const c1=card('الزاوية ونصف القطر');
+  slider(c1,'الزاوية D (بالدرجات)',0,360,1,D,'°',v=>{D=v;draw()});
+  slider(c1,'نصف القطر r',1,5,0.5,r,'',v=>{r=v;draw()});
+  btns(c1,[['1 راديان',()=>{D=+(180/Math.PI).toFixed(1);draw()}],['π/2',()=>{D=90;draw()}],['π',()=>{D=180;draw()}],['2π',()=>{D=360;draw()}]]);
+  const o=ro(card('القراءات'),[['d','D'],['t','θ = D × π/180'],['l','L = r θ'],['n','L ÷ r']]);
+  sum('<p>الزاوية نصف القطرية تقابل قوساً <b>طوله = r</b>. لذلك كل علامة ذهبية على القوس تمثل <b>1 راديان</b>، والدورة الكاملة فيها <b>2π ≈ 6.28</b> منها.</p>');
+  function draw(){const cx=300,cy=300,R=r*50,a=D*Math.PI/180,ex=cx+R*Math.cos(a),ey=cy-R*Math.sin(a),big=D>180?1:0;let h='';
+    h+=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#2b5d82" stroke-width="2" stroke-dasharray="6 6"/>`;
+    if(D>0&&D<360)h+=`<path d="M${cx} ${cy} L${cx+R} ${cy} A${R} ${R} 0 ${big} 0 ${ex} ${ey}Z" fill="#5fb4f0" fill-opacity=".18"/><path d="M${cx+R} ${cy} A${R} ${R} 0 ${big} 0 ${ex} ${ey}" fill="none" stroke="#f1d48a" stroke-width="6"/>`;
+    if(D>=360)h+=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="#5fb4f0" fill-opacity=".18" stroke="#f1d48a" stroke-width="6"/>`;
+    h+=`<line x1="${cx}" y1="${cy}" x2="${cx+R}" y2="${cy}" stroke="#cfe6fb" stroke-width="3"/><line x1="${cx}" y1="${cy}" x2="${ex}" y2="${ey}" stroke="#ff7a6b" stroke-width="3"/>`;
+    for(let k=1;k<=a+1e-9;k++){const q=k,qx=cx+R*Math.cos(q),qy=cy-R*Math.sin(q);h+=`<circle cx="${qx}" cy="${qy}" r="7" fill="#f1d48a" stroke="#062236" stroke-width="2"/><text x="${cx+(R+24)*Math.cos(q)}" y="${cy-(R+24)*Math.sin(q)+5}" fill="#f1d48a" font-size="15" text-anchor="middle" font-family="Inter">${k}</text>`}
+    h+=`<path d="M${cx+30} ${cy} A30 30 0 ${big} 0 ${cx+30*Math.cos(a)} ${cy-30*Math.sin(a)}" fill="none" stroke="#86efac" stroke-width="3"/>`;
+    h+=`<text x="${cx+R/2}" y="${cy+24}" ${FT} font-size="20" fill="#cfe6fb" text-anchor="middle">r = ${NUM(r)}</text><circle cx="${cx}" cy="${cy}" r="5" fill="#cfe6fb"/>`;
+    s.innerHTML=h;const t=a;o.d.textContent=NUM(D)+'°';o.t.textContent=FR(D/180)+'π ≈ '+t.toFixed(3);o.l.textContent=(r*t).toFixed(2);o.n.textContent=t.toFixed(3)+' راديان'}
+  draw()}},
+
+/* ---------- unit circle + waves ---------- */
+unitcircle:{t:'مختبر دائرة الوحدة ومنحنيا sin و cos',s:'النقطة المثلثية (cos θ , sin θ) وكيف يُرسم المنحني',init(){
+  const s=svg('0 0 960 420');let D=40,show='sin',play=null;
+  const c1=card('الزاوية θ');const sl=slider(c1,'θ (بالدرجات)',0,360,1,D,'°',v=>{D=v;draw()});
+  btns(c1,[['▶ تشغيل',b=>{if(play){clearInterval(play);play=null;b.textContent='▶ تشغيل';return}b.textContent='⏸ إيقاف';play=setInterval(()=>{sl.set((D+2)%362>360?0:(D+2)%362)},60)}]]);
+  const c2=card('المنحني');const bb=btns(c2,[['sin θ',b=>{show='sin';tg(b)},'on'],['cos θ',b=>{show='cos';tg(b)}]]);
+  function tg(b){[...bb.children].forEach(x=>x.classList.toggle('on',x===b));draw()}
+  const o=ro(card('القراءات'),[['p','P'],['s','sin θ'],['c','cos θ'],['t','tan θ'],['q','الربع']]);
+  sum('<p><b>cos θ</b> هو الإحداثي السيني (الخط الأزرق الأفقي) و<b>sin θ</b> هو الإحداثي الصادي (الخط الأخضر العمودي).</p><p>بعد دورة كاملة (360°) تعود القيم نفسها: لذلك الدالتان <b>دوريتان</b> دورتهما 2π.</p>');
+  function draw(){const cx=200,cy=210,R=150,a=D*Math.PI/180,px=cx+R*Math.cos(a),py=cy-R*Math.sin(a);let h='';
+    h+=`<line x1="30" y1="${cy}" x2="370" y2="${cy}" stroke="#8fbfe6" stroke-width="1.5"/><line x1="${cx}" y1="40" x2="${cx}" y2="380" stroke="#8fbfe6" stroke-width="1.5"/>`;
+    h+=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#5fb4f0" stroke-width="2.5"/>`;
+    h+=`<path d="M${cx+28} ${cy} A28 28 0 ${D>180?1:0} 0 ${cx+28*Math.cos(a)} ${cy-28*Math.sin(a)}" fill="none" stroke="#f1d48a" stroke-width="3"/>`;
+    h+=`<line x1="${cx}" y1="${cy}" x2="${px}" y2="${py}" stroke="#ff7a6b" stroke-width="3"/><line x1="${cx}" y1="${cy}" x2="${px}" y2="${cy}" stroke="#5fb4f0" stroke-width="5"/><line x1="${px}" y1="${cy}" x2="${px}" y2="${py}" stroke="#86efac" stroke-width="5"/>`;
+    h+=`<circle cx="${px}" cy="${py}" r="9" fill="#ff7a6b" stroke="#062236" stroke-width="2"/><text x="${px+(Math.cos(a)>=0?12:-12)}" y="${py-12}" ${FT} font-size="20" fill="#ffd2cc" text-anchor="${Math.cos(a)>=0?'start':'end'}">P</text>`;
+    [['(1,0)',cx+R+6,cy-8,'start'],['(0,1)',cx+8,cy-R-8,'start'],['(−1,0)',cx-R-6,cy-8,'end'],['(0,−1)',cx+8,cy+R+20,'start']].forEach(([t,x,y,an])=>h+=`<text x="${x}" y="${y}" fill="#8fbfe6" font-size="13" font-family="Inter" text-anchor="${an}">${t}</text>`);
+    /* wave */
+    const X0=420,X1=930,Y=cy,K=120,WX=t=>X0+(t/360)*(X1-X0),f=show==='sin'?Math.sin:Math.cos,col=show==='sin'?'#86efac':'#5fb4f0';
+    h+=`<line x1="${X0}" y1="${Y}" x2="${X1+10}" y2="${Y}" stroke="#8fbfe6" stroke-width="1.5"/><line x1="${X0}" y1="${Y-K-20}" x2="${X0}" y2="${Y+K+20}" stroke="#8fbfe6" stroke-width="1.5"/>`;
+    [[90,'π/2'],[180,'π'],[270,'3π/2'],[360,'2π']].forEach(([t,l])=>h+=`<line x1="${WX(t)}" y1="${Y-K}" x2="${WX(t)}" y2="${Y+K}" stroke="#123a57"/><text x="${WX(t)}" y="${Y+K+20}" fill="#8fbfe6" font-size="13" text-anchor="middle" font-family="Inter">${l}</text>`);
+    h+=`<text x="${X0-6}" y="${Y-K+5}" fill="#8fbfe6" font-size="13" text-anchor="end" font-family="Inter">1</text><text x="${X0-6}" y="${Y+K+5}" fill="#8fbfe6" font-size="13" text-anchor="end" font-family="Inter">−1</text>`;
+    let pf='',pt='';for(let t=0;t<=360;t+=2){const y=Y-K*f(t*Math.PI/180);pf+=(t?'L':'M')+WX(t).toFixed(1)+' '+y.toFixed(1);if(t<=D)pt+=(t?'L':'M')+WX(t).toFixed(1)+' '+y.toFixed(1)}
+    h+=`<path d="${pf}" fill="none" stroke="${col}" stroke-width="2" opacity=".25"/><path d="${pt}" fill="none" stroke="${col}" stroke-width="4"/>`;
+    const vy=Y-K*f(a);h+=`<line x1="${show==='sin'?px:cx}" y1="${show==='sin'?py:cy-K*Math.cos(a)*0}" x2="${WX(D)}" y2="${vy}" stroke="${col}" stroke-dasharray="5 6" opacity=".6"/><circle cx="${WX(D)}" cy="${vy}" r="8" fill="${col}" stroke="#062236" stroke-width="2"/>`;
+    h+=`<text x="${X1}" y="40" ${FT} font-size="22" fill="${col}" text-anchor="end">y = ${show} θ</text>`;
+    s.innerHTML=h;const sv=Math.sin(a),cv=Math.cos(a);
+    o.p.textContent='('+NUM(cv)+' , '+NUM(sv)+')';o.s.textContent=NUM(sv);o.c.textContent=NUM(cv);o.t.textContent=Math.abs(cv)<1e-9?'غير معرّفة':NUM(sv/cv);
+    o.q.textContent=D%90===0?'على محور':D<90?'الأول (+ , +)':D<180?'الثاني (sin +)':D<270?'الثالث (tan +)':'الرابع (cos +)'}
+  draw();return ()=>{if(play)clearInterval(play)}}},
+
+/* ---------- right triangle ---------- */
+righttri:{t:'مختبر حلّ المثلث القائم',s:'غيّري الزاوية والوتر واقرئي الأضلاع والنسب',init(){
+  const s=svg('0 0 700 480');let A=35,h=8;
+  const c1=card('المعطيات');slider(c1,'الزاوية A',5,85,1,A,'°',v=>{A=v;draw()});slider(c1,'الوتر AC',2,10,0.5,h,'',v=>{h=v;draw()});
+  btns(c1,[['30°',()=>set(30)],['45°',()=>set(45)],['60°',()=>set(60)]]);
+  let sA=null;function set(v){A=v;const r=c1.querySelector('input');r.value=v;r.dispatchEvent(new Event('input'))}
+  const o=ro(card('الحل'),[['ab','AB (المجاور)'],['bc','BC (المقابل)'],['ac','AC (الوتر)'],['c','الزاوية C'],['s','sin A'],['co','cos A'],['t','tan A']]);
+  sum('<p>المقابل = الوتر × sin A ، المجاور = الوتر × cos A ، والزاوية C = 90° − A.</p><p>لاحظي أن <b>sin A = cos C</b> دائماً لأن الزاويتين متتامتان.</p>');
+  function draw(){const a=A*Math.PI/180,adj=h*Math.cos(a),opp=h*Math.sin(a),k=Math.min(560/adj,380/opp,60);
+    const Ax=70,Ay=430,Bx=Ax+adj*k,By=Ay,Cx=Bx,Cy=Ay-opp*k;let g='';
+    g+=`<path d="M${Ax} ${Ay} L${Bx} ${By} L${Cx} ${Cy}Z" fill="#5fb4f0" fill-opacity=".15" stroke="#cfe6fb" stroke-width="3"/>`;
+    g+=`<path d="M${Bx-18} ${By} v-18 h18" fill="none" stroke="#cfe6fb" stroke-width="2"/>`;
+    g+=`<path d="M${Ax+46} ${Ay} A46 46 0 0 0 ${Ax+46*Math.cos(a)} ${Ay-46*Math.sin(a)}" fill="none" stroke="#f1d48a" stroke-width="3"/><text x="${Ax+62*Math.cos(a/2)}" y="${Ay-62*Math.sin(a/2)+6}" ${FT} font-size="19" fill="#f1d48a">${A}°</text>`;
+    g+=`<line x1="${Bx}" y1="${By}" x2="${Cx}" y2="${Cy}" stroke="#86efac" stroke-width="5"/><line x1="${Ax}" y1="${Ay}" x2="${Bx}" y2="${By}" stroke="#5fb4f0" stroke-width="5"/><line x1="${Ax}" y1="${Ay}" x2="${Cx}" y2="${Cy}" stroke="#ff7a6b" stroke-width="5"/>`;
+    g+=`<text x="${Ax-18}" y="${Ay+8}" ${FT} font-size="22" fill="#cfe6fb">A</text><text x="${Bx+10}" y="${By+8}" ${FT} font-size="22" fill="#cfe6fb">B</text><text x="${Cx+10}" y="${Cy}" ${FT} font-size="22" fill="#cfe6fb">C</text>`;
+    g+=`<text x="${(Ax+Bx)/2}" y="${Ay+28}" fill="#5fb4f0" font-size="16" text-anchor="middle" font-family="Inter">${adj.toFixed(2)}</text><text x="${Bx+12}" y="${(By+Cy)/2}" fill="#86efac" font-size="16" font-family="Inter">${opp.toFixed(2)}</text><text x="${(Ax+Cx)/2-14}" y="${(Ay+Cy)/2-10}" fill="#ff7a6b" font-size="16" text-anchor="end" font-family="Inter">${NUM(h)}</text>`;
+    s.innerHTML=g;o.ab.textContent=adj.toFixed(2);o.bc.textContent=opp.toFixed(2);o.ac.textContent=NUM(h);o.c.textContent=(90-A)+'°';o.s.textContent=Math.sin(a).toFixed(3);o.co.textContent=Math.cos(a).toFixed(3);o.t.textContent=Math.tan(a).toFixed(3)}
+  draw()}},
+
+/* ---------- sector & segment ---------- */
+sector:{t:'مختبر القطاع والقطعة الدائرية',s:'قارني مساحات القطاع والمثلث والقطعة',init(){
+  const s=svg('0 0 600 600');let r=4,D=100;
+  const c1=card('المعطيات');slider(c1,'نصف القطر r',1,5,0.5,r,'cm',v=>{r=v;draw()});slider(c1,'الزاوية المركزية',10,350,1,D,'°',v=>{D=v;draw()});
+  const o=ro(card('الحسابات'),[['t','θ بالدائري'],['l','L = rθ'],['s','القطاع ½θr²'],['tr','المثلث ½r² sin θ'],['g','القطعة ½r²(θ − sin θ)'],['p','محيط القطاع 2r + L']]);
+  sum('<p><span style="color:#86efac">الأخضر + الأصفر</span> = القطاع ، <span style="color:#5fb4f0">الأزرق</span> = المثلث OAB ، <span style="color:#f1d48a">الأصفر</span> = القطعة.</p><p>إذا زادت الزاوية عن 180° يصبح sin θ سالباً، فتصبح القطعة <b>أكبر</b> من القطاع ناقص المثلث (يُضاف المثلث).</p>');
+  function draw(){const cx=300,cy=320,R=r*52,a=D*Math.PI/180,a0=Math.PI/2-a/2,a1=Math.PI/2+a/2,p0=[cx+R*Math.cos(a0),cy-R*Math.sin(a0)],p1=[cx+R*Math.cos(a1),cy-R*Math.sin(a1)],big=D>180?1:0;let h='';
+    h+=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#2b5d82" stroke-width="2" stroke-dasharray="6 6"/>`;
+    h+=`<path d="M${cx} ${cy} L${p0[0]} ${p0[1]} A${R} ${R} 0 ${big} 0 ${p1[0]} ${p1[1]}Z" fill="#86efac" fill-opacity=".28" stroke="#86efac" stroke-width="2.5"/>`;
+    h+=`<path d="M${p0[0]} ${p0[1]} A${R} ${R} 0 ${big} 0 ${p1[0]} ${p1[1]}Z" fill="#f1d48a" fill-opacity=".45"/>`;
+    h+=`<path d="M${cx} ${cy} L${p0[0]} ${p0[1]} L${p1[0]} ${p1[1]}Z" fill="#5fb4f0" fill-opacity=".25" stroke="#5fb4f0" stroke-width="2.5"/>`;
+    h+=`<path d="M${p0[0]} ${p0[1]} A${R} ${R} 0 ${big} 0 ${p1[0]} ${p1[1]}" fill="none" stroke="#ff7a6b" stroke-width="5"/>`;
+    h+=`<circle cx="${cx}" cy="${cy}" r="5" fill="#cfe6fb"/><text x="${cx}" y="${cy+26}" ${FT} font-size="20" fill="#cfe6fb" text-anchor="middle">O</text><text x="${p0[0]+10}" y="${p0[1]}" ${FT} font-size="20" fill="#cfe6fb">A</text><text x="${p1[0]-10}" y="${p1[1]}" ${FT} font-size="20" fill="#cfe6fb" text-anchor="end">B</text>`;
+    s.innerHTML=h;const sec=a*r*r/2,tr=r*r*Math.sin(a)/2;
+    o.t.textContent=a.toFixed(3);o.l.textContent=(r*a).toFixed(2)+' cm';o.s.textContent=sec.toFixed(2)+' cm²';o.tr.textContent=tr.toFixed(2)+' cm²';o.g.textContent=(sec-tr).toFixed(2)+' cm²';o.p.textContent=(2*r+r*a).toFixed(2)+' cm'}
+  draw()}},
+
+/* ---------- associated angles ---------- */
+assoc:{t:'مختبر الزوايا المنتسبة',s:'انعكاس النقطة المثلثية إلى 90° + θ و 180° − θ',init(){
+  const s=svg('0 0 600 600');let D=35,m='90';
+  const c1=card('الزاوية الحادة θ');slider(c1,'θ',0,90,1,D,'°',v=>{D=v;draw()});
+  const c2=card('الزاوية المنتسبة');const bb=btns(c2,[['90° + θ',b=>{m='90';tg(b)},'on'],['180° − θ',b=>{m='180';tg(b)}]]);
+  function tg(b){[...bb.children].forEach(x=>x.classList.toggle('on',x===b));draw()}
+  const o=ro(card('المقارنة'),[['a','الزاوية'],['s','sin'],['c','cos'],['t','tan'],['r','القاعدة']]);
+  sum('<p>مع <b>90° + θ</b>: النقطة (x , y) تصبح (−y , x) فتتبدل sin و cos.</p><p>مع <b>180° − θ</b>: انعكاس حول محور y ، فتصبح (−x , y) وتبقى sin كما هي.</p>');
+  function draw(){const cx=300,cy=330,R=210,a=D*Math.PI/180,b=m==='90'?Math.PI/2+a:Math.PI-a,P=[cx+R*Math.cos(a),cy-R*Math.sin(a)],Q=[cx+R*Math.cos(b),cy-R*Math.sin(b)];let h='';
+    h+=`<line x1="40" y1="${cy}" x2="560" y2="${cy}" stroke="#8fbfe6" stroke-width="1.5"/><line x1="${cx}" y1="60" x2="${cx}" y2="580" stroke="#8fbfe6" stroke-width="1.5"/><circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#2b5d82" stroke-width="2"/>`;
+    h+=`<line x1="${cx}" y1="${cy}" x2="${P[0]}" y2="${P[1]}" stroke="#ff7a6b" stroke-width="3.5"/><line x1="${cx}" y1="${cy}" x2="${Q[0]}" y2="${Q[1]}" stroke="#5fb4f0" stroke-width="3.5"/>`;
+    h+=`<line x1="${P[0]}" y1="${P[1]}" x2="${P[0]}" y2="${cy}" stroke="#ff7a6b" stroke-dasharray="5 5"/><line x1="${Q[0]}" y1="${Q[1]}" x2="${Q[0]}" y2="${cy}" stroke="#5fb4f0" stroke-dasharray="5 5"/>`;
+    h+=`<path d="M${cx+40} ${cy} A40 40 0 0 0 ${cx+40*Math.cos(a)} ${cy-40*Math.sin(a)}" fill="none" stroke="#f1d48a" stroke-width="3"/><path d="M${cx+60} ${cy} A60 60 0 0 0 ${cx+60*Math.cos(b)} ${cy-60*Math.sin(b)}" fill="none" stroke="#5fb4f0" stroke-width="2" stroke-dasharray="4 4"/>`;
+    h+=`<circle cx="${P[0]}" cy="${P[1]}" r="9" fill="#ff7a6b"/><circle cx="${Q[0]}" cy="${Q[1]}" r="9" fill="#5fb4f0"/>`;
+    h+=`<text x="${P[0]+12}" y="${P[1]-10}" ${FT} font-size="19" fill="#ffd2cc">P (${NUM(Math.cos(a))} , ${NUM(Math.sin(a))})</text><text x="${Q[0]-12}" y="${Q[1]-10}" ${FT} font-size="19" fill="#cfe6fb" text-anchor="end">P′ (${NUM(Math.cos(b))} , ${NUM(Math.sin(b))})</text>`;
+    s.innerHTML=h;const tn=x=>Math.abs(Math.cos(x))<1e-9?'غير معرّفة':NUM(Math.tan(x)),B=m==='90'?90+D:180-D;
+    o.a.textContent=D+'°  ←→  '+B+'°';o.s.textContent=NUM(Math.sin(a))+'  ←→  '+NUM(Math.sin(b));o.c.textContent=NUM(Math.cos(a))+'  ←→  '+NUM(Math.cos(b));o.t.textContent=tn(a)+'  ←→  '+tn(b);
+    o.r.textContent=m==='90'?'sin(90°+θ) = cos θ ، cos(90°+θ) = −sin θ':'sin(180°−θ) = sin θ ، cos(180°−θ) = −cos θ'}
+  draw()}},
+
+/* ---------- identities ---------- */
+identity:{t:'مختبر المتطابقات المثلثية',s:'طرفا المتطابقة متساويان لكل قيمة θ',init(){
+  const s=svg('0 0 640 440');let D=30;
+  const c1=card('الزاوية θ');slider(c1,'θ',0,360,1,D,'°',v=>{D=v;draw()});
+  const o=ro(card('تحقّقي'),[['a','sin²θ + cos²θ'],['b','tan²θ + 1  |  sec²θ'],['c','cot²θ + 1  |  csc²θ']]);
+  sum('<p>مهما حرّكتِ θ يبقى مجموع <b>sin²θ</b> (الأخضر) و<b>cos²θ</b> (الأزرق) يملأ الشريط تماماً، أي يساوي <b>1</b>.</p><p>وعند θ التي تجعل cos θ = 0 أو sin θ = 0 تصبح بعض الدوال غير معرّفة.</p>');
+  function draw(){const a=D*Math.PI/180,s2=Math.sin(a)**2,c2=Math.cos(a)**2;let h='';
+    const X=60,W=520;h+=`<rect x="${X}" y="80" width="${W}" height="70" rx="10" fill="#0d3d5c"/><rect x="${X}" y="80" width="${W*s2}" height="70" rx="10" fill="#86efac"/><rect x="${X+W*s2}" y="80" width="${W*c2}" height="70" rx="10" fill="#5fb4f0"/>`;
+    h+=`<text x="${X}" y="62" ${FT} font-size="22" fill="#86efac">sin²θ = ${s2.toFixed(3)}</text><text x="${X+W}" y="62" ${FT} font-size="22" fill="#5fb4f0" text-anchor="end">cos²θ = ${c2.toFixed(3)}</text>`;
+    h+=`<text x="${X+W/2}" y="190" ${FT} font-size="26" fill="#f1d48a" text-anchor="middle">sin²θ + cos²θ = ${(s2+c2).toFixed(3)}</text>`;
+    const cx=320,cy=320,R=95;h+=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#2b5d82" stroke-width="2"/><line x1="${cx-R-20}" y1="${cy}" x2="${cx+R+20}" y2="${cy}" stroke="#8fbfe6"/><line x1="${cx}" y1="${cy-R-20}" x2="${cx}" y2="${cy+R+20}" stroke="#8fbfe6"/>`;
+    const px=cx+R*Math.cos(a),py=cy-R*Math.sin(a);h+=`<line x1="${cx}" y1="${cy}" x2="${px}" y2="${py}" stroke="#ff7a6b" stroke-width="3"/><line x1="${cx}" y1="${cy}" x2="${px}" y2="${cy}" stroke="#5fb4f0" stroke-width="4"/><line x1="${px}" y1="${cy}" x2="${px}" y2="${py}" stroke="#86efac" stroke-width="4"/><circle cx="${px}" cy="${py}" r="7" fill="#ff7a6b"/>`;
+    s.innerHTML=h;const c=Math.cos(a),sn=Math.sin(a),f=v=>isFinite(v)&&Math.abs(v)<1e6?v.toFixed(3):'غير معرّفة';
+    o.a.textContent=(s2+c2).toFixed(3);o.b.textContent=Math.abs(c)<1e-9?'غير معرّفة':f(Math.tan(a)**2+1)+'  |  '+f(1/c**2);o.c.textContent=Math.abs(sn)<1e-9?'غير معرّفة':f(1/Math.tan(a)**2+1)+'  |  '+f(1/sn**2)}
+  draw()}},
 
 };
 
@@ -229,7 +351,10 @@ function openGraph(el){
   const [X0,X1]=D.x,[Y0,Y1]=D.y,W=640,H=Math.round(640*D.a);
   const s=svg(`0 0 ${W} ${H}`);s.style.touchAction='none';s.style.userSelect='none';s.style.webkitUserSelect='none';
   let vx=[X0,X1],vy=[Y0,Y1],xc=X0+(X1-X0)*0.6,show=D.c.map(()=>true);
-  const nC=D.c.length;
+  const nC=D.c.length,PI=D.u==='pi';
+  const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+  const piTxt=x=>{const dg=Math.round(x*180/Math.PI);if(!dg)return '0';const g=gcd(dg,180),n=dg/g,m=180/g;return (n<0?'−':'')+(Math.abs(n)===1?'':Math.abs(n))+'π'+(m===1?'':'/'+m)};
+  const fmtX=x=>PI?Math.round(x*180/Math.PI)+'°':NUM(x);
   /* value of curve k (or segs) at x */
   const val=(k,x)=>{if(k<0){for(const g of D.s){const a=Math.min(g[0],g[2]),b=Math.max(g[0],g[2]);if(g[1]===g[3]&&x>=a-1e-9&&x<b-1e-9)return g[1]}return null}
     const i=Math.round((x-X0)/D.dx);const y=D.c[k].y[i];return y==null?null:y};
@@ -239,12 +364,12 @@ function openGraph(el){
   const c1=card('حرّكي النقطة');
   const sl=slider(c1,'x',X0,X1,D.dx,+xc.toFixed(3),'',v=>{xc=v;draw()});
   btns(c1,[['−',()=>step(-1)],['+',()=>step(1)]]);
-  function step(d){const st=D.dx<0.1?0.1:D.dx;xc=Math.min(X1,Math.max(X0,Math.round((xc+d*st)/st)*st));sl.set(+xc.toFixed(3))}
-  const o=ro(card('القراءات'),[['x','x']].concat(curves.map((c,i)=>['c'+i,`<span style="display:inline-block;width:18px;height:4px;border-radius:2px;background:${c.c};vertical-align:middle;margin-left:6px;${c.d?'opacity:.6':''}"></span>`+c.l])));
+  function step(d){const st=PI?Math.PI/12:(D.dx<0.1?0.1:D.dx);xc=Math.min(X1,Math.max(X0,Math.round((xc+d*st)/st)*st));sl.set(+xc.toFixed(3))}
+  const o=ro(card('القراءات'),[['x',PI?'θ':'x']].concat(curves.map((c,i)=>['c'+i,`<span style="display:inline-block;width:18px;height:4px;border-radius:2px;background:${c.c};vertical-align:middle;margin-left:6px;${c.d?'opacity:.6':''}"></span>`+c.l])));
   const c3=card('التكبير');
   btns(c3,[['🔍 تكبير',()=>zoom(0.6)],['تصغير',()=>zoom(1/0.6)],['الأصل',()=>{vx=[X0,X1];vy=[Y0,Y1];draw()}]]);
   if(curves.length>1){const c4=card('إظهار / إخفاء');btns(c4,curves.map((c,i)=>[c.l,b=>{if(c.k>=0){show[c.k]=!show[c.k];b.classList.toggle('on',show[c.k]);draw()}},'on']))}
-  const kp=D.p.filter(p=>p[3]);if(kp.length){const c5=card('نقاط مهمة');const kb=btns(c5,kp.slice(0,8).map(p=>['('+NUM(p[0])+' , '+NUM(p[1])+')',()=>{xc=p[0];sl.set(p[0])}]));[...kb.children].forEach(b=>{b.dir='ltr';b.style.unicodeBidi='isolate'})}
+  const kp=D.p.filter(p=>p[3]);if(kp.length){const c5=card('نقاط مهمة');const kb=btns(c5,kp.slice(0,8).map(p=>['('+fmtX(p[0])+' , '+NUM(p[1])+')',()=>{xc=p[0];sl.set(p[0])}]));[...kb.children].forEach(b=>{b.dir='ltr';b.style.unicodeBidi='isolate'})}
   sum('<p>اسحبي بإصبعك أو بالقلم على الرسم لتتحرك النقطة على المنحني، وتظهر قيمة <b>f(x)</b> مباشرة.</p><p>إذا ظهرت <b>غير معرّفة</b> فإن x خارج مجال الدالة.</p>');
   function zoom(f){const cx=xc,cy=(()=>{for(const c of curves){const y=val(c.k,xc);if(y!=null&&(c.k<0||show[c.k]))return y}return (vy[0]+vy[1])/2})();
     let wx=(vx[1]-vx[0])*f,wy=(vy[1]-vy[0])*f;if(wx>X1-X0){wx=X1-X0;wy=Y1-Y0}if(wx<(X1-X0)/8)return;
@@ -252,12 +377,13 @@ function openGraph(el){
     if(vx[0]<X0)vx=[X0,X0+wx];if(vx[1]>X1)vx=[X1-wx,X1];if(vy[0]<Y0)vy=[Y0,Y0+wy];if(vy[1]>Y1)vy=[Y1-wy,Y1];draw()}
   function draw(){
     const [a,b]=vx,[c,d]=vy,PX=x=>(x-a)/(b-a)*W,PY=y=>H-(y-c)/(d-c)*H;
-    const gx=nice((b-a)/16),gy=nice((d-c)/16*D.a),lx=(b-a)/gx>9?gx*2:gx,ly=(d-c)/gy>9?gy*2:gy;let h='';
+    let gx=nice((b-a)/16),gy=nice((d-c)*40/H),lx=(b-a)/gx>9?gx*2:gx,ly=(d-c)/gy>9?gy*2:gy;let h='';
+    if(PI){gx=(b-a)>4.5*Math.PI?Math.PI/2:Math.PI/4;lx=(b-a)>4.5*Math.PI?Math.PI:Math.PI/2;if(b-a<Math.PI){gx=Math.PI/12;lx=Math.PI/6}}
     for(let x=Math.ceil(a/gx)*gx;x<=b+1e-9;x+=gx)h+=`<line x1="${PX(x)}" y1="0" x2="${PX(x)}" y2="${H}" stroke="#123a57"/>`;
     for(let y=Math.ceil(c/gy)*gy;y<=d+1e-9;y+=gy)h+=`<line x1="0" y1="${PY(y)}" x2="${W}" y2="${PY(y)}" stroke="#123a57"/>`;
     const ax=Math.min(H-2,Math.max(2,PY(0))),ay=Math.min(W-2,Math.max(2,PX(0)));
     h+=`<line x1="0" y1="${ax}" x2="${W}" y2="${ax}" stroke="#8fbfe6" stroke-width="2"/><line x1="${ay}" y1="0" x2="${ay}" y2="${H}" stroke="#8fbfe6" stroke-width="2"/>`;
-    for(let x=Math.ceil(a/lx)*lx;x<=b+1e-9;x+=lx){const r=Math.round(x*100)/100;if(Math.abs(r)>1e-9&&PX(x)>10&&PX(x)<W-16)h+=`<text x="${PX(x)}" y="${Math.min(H-4,ax+17)}" fill="#8fbfe6" font-size="13" text-anchor="middle" font-family="Inter">${NUM(r)}</text>`}
+    for(let x=Math.ceil(a/lx)*lx;x<=b+1e-9;x+=lx){const r=Math.round(x*100)/100;if(Math.abs(r)>1e-9&&PX(x)>10&&PX(x)<W-16)h+=`<text x="${PX(x)}" y="${Math.min(H-4,ax+17)}" fill="#8fbfe6" font-size="13" text-anchor="middle" font-family="Inter">${PI?piTxt(x):NUM(r)}</text>`}
     for(let y=Math.ceil(c/ly)*ly;y<=d+1e-9;y+=ly){const r=Math.round(y*100)/100;if(Math.abs(r)>1e-9&&PY(y)>14&&PY(y)<H-6)h+=`<text x="${Math.max(24,ay-6)}" y="${PY(y)+4}" fill="#8fbfe6" font-size="13" text-anchor="end" font-family="Inter">${NUM(r)}</text>`}
     h+=`<text x="${W-12}" y="${ax-8}" ${FT} font-size="18" fill="#cfe6fb">x</text><text x="${ay+8}" y="16" ${FT} font-size="18" fill="#cfe6fb">y</text>`;
     const col=c=>({'#c0392b':'#ff7a6b','#1d6fa5':'#5fb4f0','#082a4d':'#cfe6fb','#15803d':'#4ade80','#d9a94e':'#f1d48a'})[c]||c;
@@ -270,17 +396,17 @@ function openGraph(el){
     D.p.forEach(p=>{h+=`<circle cx="${PX(p[0])}" cy="${PY(p[1])}" r="6" fill="${p[3]?col(p[2]):'#062236'}" stroke="${col(p[2])}" stroke-width="2.5"/>`});
     D.n.forEach(n=>{h+=`<text x="${PX(n[0])}" y="${PY(n[1])}" ${FT} font-size="17" fill="${col(n[3])}" text-anchor="${n[4]}" paint-order="stroke" stroke="#062236" stroke-width="5">${n[2]}</text>`});
     /* tracer */
-    o.x.textContent=NUM(xc);
+    o.x.textContent=PI?fmtX(xc)+'  =  '+piTxt(xc):NUM(xc);sl.el.parentNode.querySelector('.v').textContent=fmtX(xc);
     h+=`<line x1="${PX(xc)}" y1="0" x2="${PX(xc)}" y2="${H}" stroke="#86efac" stroke-width="1.5" stroke-dasharray="5 5" opacity=".7"/>`;
     curves.forEach((cv,i)=>{const on=cv.k<0||show[cv.k];const y=on?val(cv.k,xc):null;
-      o['c'+i].textContent=!on?'مخفي':y==null?'غير معرّفة':'f('+NUM(xc)+') = '+NUM(y);
+      o['c'+i].textContent=!on?'مخفي':y==null?'غير معرّفة':'f('+fmtX(xc)+') = '+NUM(y);
       if(y!=null){h+=`<line x1="${ay}" y1="${PY(y)}" x2="${PX(xc)}" y2="${PY(y)}" stroke="#86efac" stroke-dasharray="5 5" opacity=".7"/><circle cx="${PX(xc)}" cy="${PY(y)}" r="8" fill="#86efac" stroke="#062236" stroke-width="2"/>`;
         const tx=PX(xc)>W-150?PX(xc)-12:PX(xc)+12,an=PX(xc)>W-150?'end':'start',ty=Math.max(20,Math.min(H-8,PY(y)-12));
-        h+=`<text x="${tx}" y="${ty}" font-family="Inter" font-size="15" font-weight="700" fill="#eafff1" text-anchor="${an}" paint-order="stroke" stroke="#062236" stroke-width="5" direction="ltr">(${NUM(xc)} , ${NUM(y)})</text>`}});
+        h+=`<text x="${tx}" y="${ty}" font-family="Inter" font-size="15" font-weight="700" fill="#eafff1" text-anchor="${an}" paint-order="stroke" stroke="#062236" stroke-width="5" direction="ltr">(${fmtX(xc)} , ${NUM(y)})</text>`}});
     s.innerHTML=h}
   /* drag on graph */
   const toX=e=>{const r=s.getBoundingClientRect();return vx[0]+(e.clientX-r.left)/r.width*(vx[1]-vx[0])};
-  let dn=false;const mv=e=>{let x=toX(e);x=Math.min(X1,Math.max(X0,x));const st=D.dx<0.1?0.1:D.dx;x=Math.round(x/st)*st;
+  let dn=false;const mv=e=>{let x=toX(e);x=Math.min(X1,Math.max(X0,x));const st=PI?Math.PI/36:(D.dx<0.1?0.1:D.dx);x=Math.round(x/st)*st;
     for(const p of D.p)if(Math.abs(p[0]-x)<(vx[1]-vx[0])/60)x=p[0];xc=x;sl.set(+x.toFixed(3))};
   s.addEventListener('pointerdown',e=>{dn=true;s.setPointerCapture(e.pointerId);mv(e)});
   s.addEventListener('pointermove',e=>{if(dn)mv(e)});
