@@ -60,9 +60,9 @@ function plane(W,H,xmin,xmax,ymin,ymax){
   for(let x=Math.ceil(xmin);x<=xmax;x++)g+=`<line x1="${X(x)}" y1="0" x2="${X(x)}" y2="${H}" stroke="#123a57" stroke-width="${x%5?1:1.6}"/>`;
   for(let y=Math.ceil(ymin);y<=ymax;y++)g+=`<line x1="0" y1="${Y(y)}" x2="${W}" y2="${Y(y)}" stroke="#123a57" stroke-width="${y%5?1:1.6}"/>`;
   g+=`<line x1="0" y1="${Y(0)}" x2="${W}" y2="${Y(0)}" stroke="#8fbfe6" stroke-width="2"/><line x1="${X(0)}" y1="0" x2="${X(0)}" y2="${H}" stroke="#8fbfe6" stroke-width="2"/>`;
-  for(let x=Math.ceil(xmin);x<=xmax;x++)if(x&&x%2===0)g+=`<text x="${X(x)}" y="${Y(0)+17}" fill="#8fbfe6" font-size="12" text-anchor="middle" font-family="Inter">${NUM(x)}</text>`;
-  for(let y=Math.ceil(ymin);y<=ymax;y++)if(y&&y%2===0)g+=`<text x="${X(0)-6}" y="${Y(y)+4}" fill="#8fbfe6" font-size="12" text-anchor="end" font-family="Inter">${NUM(y)}</text>`;
-  g+=`<text x="${W-12}" y="${Y(0)-8}" ${FT} font-size="18" fill="#cfe6fb">x</text><text x="${X(0)+8}" y="16" ${FT} font-size="18" fill="#cfe6fb">y</text>`;
+  for(let x=Math.ceil(xmin);x<=xmax;x++)if(x&&x%2===0&&x>xmin&&x<xmax)g+=`<text x="${X(x)}" y="${Y(0)+17}" fill="#8fbfe6" font-size="12" text-anchor="middle" font-family="Inter">${NUM(x)}</text>`;
+  for(let y=Math.ceil(ymin);y<=ymax;y++)if(y&&y%2===0&&y>ymin&&y<ymax)g+=`<text x="${X(0)-6}" y="${Y(y)+4}" fill="#8fbfe6" font-size="12" text-anchor="end" font-family="Inter">${NUM(y)}</text>`;
+  g+=`<text x="${W-12}" y="${Y(0)-8}" ${FT} font-size="18" fill="#cfe6fb">x</text><text x="${X(0)+8}" y="19" ${FT} font-size="18" fill="#cfe6fb">y</text>`;
   const path=(f,dx=(xmax-xmin)/600)=>{let d='',pen=false;for(let x=xmin;x<=xmax+1e-9;x+=dx){const y=f(x);
       if(!isFinite(y)||y>ymax+8||y<ymin-8){pen=false;continue}d+=(pen?'L':'M')+X(x).toFixed(1)+' '+Y(y).toFixed(1);pen=true}return d};
   return {X,Y,g,path}}
@@ -137,7 +137,7 @@ signs:{t:'مختبر المتباينة التربيعية بالإشارات',s
     for(let i=0;i<pts.length-1;i++){const m=(isFinite(pts[i])?pts[i]:pts[i+1]-3)/2+(isFinite(pts[i+1])?pts[i+1]:pts[i]+3)/2;const sg=f(isFinite(m)?m:0)>0?'+':'−';
       const xm=L.X(Math.max(-7.5,Math.min(7.5,isFinite(m)?m:0)));h+=`<text x="${xm}" y="378" fill="${sg==='+'?'#7fc4ff':'#fca5a5'}" font-size="26" text-anchor="middle" font-family="Inter">${sg} ${sg}</text>`}
     roots.forEach(r=>h+=`<line x1="${L.X(r)}" y1="350" x2="${L.X(r)}" y2="410" stroke="#f1d48a" stroke-dasharray="4 4"/>`);
-    h+=`<text x="620" y="448" fill="#9fc7e8" font-size="14" text-anchor="end" font-family="Inter,IBM Plex Sans Arabic" direction="rtl">إشارة ${a}x² ${b<0?'−':'+'} ${Math.abs(b)}x ${c<0?'−':'+'} ${Math.abs(c)} على مستقيم الأعداد</text>`;
+    h+=`<text x="320" y="448" fill="#9fc7e8" font-size="14" text-anchor="middle" font-family="Inter,IBM Plex Sans Arabic" direction="rtl">إشارة ⁦${a===1?'':a===-1?'−':a}x² ${b<0?'−':'+'} ${Math.abs(b)===1?'':Math.abs(b)}x ${c<0?'−':'+'} ${Math.abs(c)}⁩ على مستقيم الأعداد</text>`;
     s.innerHTML=h;
     o.d.textContent=NUM(D);o.r.textContent=roots.length?roots.map(r=>NUM(r)).join(' ، '):'لا توجد';
     // solution text
@@ -519,15 +519,15 @@ function openGraph(el){
     if(vx[0]<X0)vx=[X0,X0+wx];if(vx[1]>X1)vx=[X1-wx,X1];if(vy[0]<Y0)vy=[Y0,Y0+wy];if(vy[1]>Y1)vy=[Y1-wy,Y1];draw()}
   function draw(){
     const [a,b]=vx,[c,d]=vy,PX=x=>(x-a)/(b-a)*W,PY=y=>H-(y-c)/(d-c)*H;
-    let gx=nice((b-a)/16),gy=nice((d-c)*40/H),lx=(b-a)/gx>9?gx*2:gx,ly=(d-c)/gy>9?gy*2:gy;let h='';
+    let gx=nice((b-a)/16),gy=nice((d-c)*40/H),lx=(b-a)/gx>9?gx*2:gx,ly=(d-c)/gy>9?gy*2:gy;let h='',tl='';
     if(PI){gx=(b-a)>4.5*Math.PI?Math.PI/2:Math.PI/4;lx=(b-a)>4.5*Math.PI?Math.PI:Math.PI/2;if(b-a<Math.PI){gx=Math.PI/12;lx=Math.PI/6}}
     for(let x=Math.ceil(a/gx)*gx;x<=b+1e-9;x+=gx)h+=`<line x1="${PX(x)}" y1="0" x2="${PX(x)}" y2="${H}" stroke="#123a57"/>`;
     for(let y=Math.ceil(c/gy)*gy;y<=d+1e-9;y+=gy)h+=`<line x1="0" y1="${PY(y)}" x2="${W}" y2="${PY(y)}" stroke="#123a57"/>`;
     const ax=Math.min(H-2,Math.max(2,PY(0))),ay=Math.min(W-2,Math.max(2,PX(0)));
     h+=`<line x1="0" y1="${ax}" x2="${W}" y2="${ax}" stroke="#8fbfe6" stroke-width="2"/><line x1="${ay}" y1="0" x2="${ay}" y2="${H}" stroke="#8fbfe6" stroke-width="2"/>`;
-    for(let x=Math.ceil(a/lx)*lx;x<=b+1e-9;x+=lx){const r=Math.round(x*100)/100;if(Math.abs(r)>1e-9&&PX(x)>10&&PX(x)<W-16)h+=`<text x="${PX(x)}" y="${Math.min(H-4,ax+17)}" fill="#8fbfe6" font-size="13" text-anchor="middle" font-family="Inter">${PI?piTxt(x):NUM(r)}</text>`}
-    for(let y=Math.ceil(c/ly)*ly;y<=d+1e-9;y+=ly){const r=Math.round(y*100)/100;if(Math.abs(r)>1e-9&&PY(y)>14&&PY(y)<H-6)h+=`<text x="${Math.max(24,ay-6)}" y="${PY(y)+4}" fill="#8fbfe6" font-size="13" text-anchor="end" font-family="Inter">${NUM(r)}</text>`}
-    h+=`<text x="${W-12}" y="${ax-8}" ${FT} font-size="18" fill="#cfe6fb">x</text><text x="${ay+8}" y="16" ${FT} font-size="18" fill="#cfe6fb">y</text>`;
+    for(let x=Math.ceil(a/lx)*lx;x<=b+1e-9;x+=lx){const r=Math.round(x*100)/100;if(Math.abs(r)>1e-9&&PX(x)>10&&PX(x)<W-16)tl+=`<text x="${PX(x)}" y="${Math.min(H-4,ax+17)}" fill="#8fbfe6" font-size="13" paint-order="stroke" stroke="#062236" stroke-width="4" stroke-linejoin="round" text-anchor="middle" font-family="Inter">${PI?piTxt(x):NUM(r)}</text>`}
+    for(let y=Math.ceil(c/ly)*ly;y<=d+1e-9;y+=ly){const r=Math.round(y*100)/100;if(Math.abs(r)>1e-9&&PY(y)>14&&PY(y)<H-6)tl+=`<text x="${Math.max(24,ay-6)}" y="${PY(y)+4}" fill="#8fbfe6" font-size="13" paint-order="stroke" stroke="#062236" stroke-width="4" stroke-linejoin="round" text-anchor="end" font-family="Inter">${NUM(r)}</text>`}
+    h+=`<text x="${W-12}" y="${ax-8}" ${FT} font-size="18" fill="#cfe6fb">x</text><text x="${ay+8}" y="19" ${FT} font-size="18" fill="#cfe6fb">y</text>`;
     const col=c=>({'#c0392b':'#ff7a6b','#1d6fa5':'#5fb4f0','#082a4d':'#cfe6fb','#15803d':'#4ade80','#d9a94e':'#f1d48a'})[c]||c;
     D.c.forEach((cv,k)=>{if(!show[k])return;let p='',pen=false,py=null;const jump=(Y1-Y0)*0.45;
       cv.y.forEach((y,i)=>{const x=X0+i*D.dx;if(y==null){pen=false;return}
@@ -535,6 +535,7 @@ function openGraph(el){
         p+=(pen?'L':'M')+PX(x).toFixed(1)+' '+PY(y).toFixed(1);pen=true;py=y});
       h+=`<path d="${p}" fill="none" stroke="${col(cv.c)}" stroke-width="${cv.d?2.5:3.6}" ${cv.d?'stroke-dasharray="8 7" opacity=".75"':''} stroke-linejoin="round"/>`});
     D.s.forEach(g=>{h+=`<line x1="${PX(g[0])}" y1="${PY(g[1])}" x2="${PX(g[2])}" y2="${PY(g[3])}" stroke="${col(g[4])}" stroke-width="3.6"/>`});
+    h+=tl;
     D.p.forEach(p=>{h+=`<circle cx="${PX(p[0])}" cy="${PY(p[1])}" r="6" fill="${p[3]?col(p[2]):'#062236'}" stroke="${col(p[2])}" stroke-width="2.5"/>`});
     D.n.forEach(n=>{h+=`<text x="${PX(n[0])}" y="${PY(n[1])}" ${FT} font-size="17" fill="${col(n[3])}" text-anchor="${n[4]}" paint-order="stroke" stroke="#062236" stroke-width="5">${n[2]}</text>`});
     /* tracer */
