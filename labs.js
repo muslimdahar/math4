@@ -74,6 +74,21 @@ const mgrid=(c,M,cb)=>{const w=$('div',{class:'mg'});w.style.cssText=`display:gr
   M.forEach((r,i)=>r.forEach((v,j)=>{const inp=$('input',{type:'number',value:v,step:1,inputmode:'decimal'});inp.style.cssText='width:100%;box-sizing:border-box;min-height:42px;border-radius:10px;border:1px solid #0d3d5c;background:#031827;color:#fff;font:700 17px Inter,sans-serif;text-align:center';
     inp.oninput=()=>{const x=parseFloat(inp.value);M[i][j]=isNaN(x)?0:x;cb()};w.append(inp)}));c.append(w);return w};
 
+/* ch4 lab helpers */
+const arw=(x1,y1,x2,y2,c,w=4,dash='')=>{const L=Math.hypot(x2-x1,y2-y1);if(L<1)return '';const a=Math.atan2(y2-y1,x2-x1),hh=Math.min(16,L*.45),bx=x2-hh*Math.cos(a),by=y2-hh*Math.sin(a),k=hh*.5;
+  return `<line x1="${x1}" y1="${y1}" x2="${bx}" y2="${by}" stroke="${c}" stroke-width="${w}"${dash?` stroke-dasharray="${dash}"`:''}/><path d="M${x2} ${y2}L${bx-k*Math.sin(a)} ${by+k*Math.cos(a)}L${bx+k*Math.sin(a)} ${by-k*Math.cos(a)}Z" fill="${c}"/>`};
+const hnd=(x,y,k,c='#f1d48a')=>`<circle cx="${x}" cy="${y}" r="12" fill="${c}" fill-opacity=".9" stroke="#062236" stroke-width="2" data-v="${k}" style="cursor:grab"/>`;
+const lbl=(x,y,t,c='#fff',sz=19,anc='start')=>`<text x="${x}" y="${y}" ${FT} font-size="${sz}" fill="${c}" text-anchor="${anc}" direction="ltr" paint-order="stroke" stroke="#062236" stroke-width="5">${t}</text>`;
+const tag=(px,py,t,c='#fff',sz=19)=>{const w=t.length*sz*.52,r=px+14+w<478;return lbl(r?px+14:px-14,py>34?py-13:py+28,t,c,sz,r?'start':'end')};
+const deg=t=>NUM(t*180/Math.PI)+'°';
+const piT=t=>{if(Math.abs(t)<1e-9)return '0';for(const d of [1,2,3,4,6,12]){const n=Math.round(t/Math.PI*d);if(Math.abs(n*Math.PI/d-t)<1e-6){return (n===1?'':n)+'π'+(d===1?'':'/'+d)}}return NUM(t)+' rad'};
+const quad=(x,y)=>x>0&&y>0?'الأول':x<0&&y>0?'الثاني':x<0&&y<0?'الثالث':x>0&&y<0?'الرابع':(x||y)?'على أحد المحورين':'—';
+function dragger(s,VW,VH,ox,oy,W,H,xr,yr,cb){let d=null;s.style.touchAction='none';
+  const toP=e=>{const R=s.getBoundingClientRect(),sc=Math.min(R.width/VW,R.height/VH),px=(R.width-VW*sc)/2,py=(R.height-VH*sc)/2,sx=(e.clientX-R.left-px)/sc-ox,sy=(e.clientY-R.top-py)/sc-oy;
+    return [Math.max(xr[0],Math.min(xr[1],Math.round(xr[0]+sx/W*(xr[1]-xr[0])))),Math.max(yr[0],Math.min(yr[1],Math.round(yr[1]-sy/H*(yr[1]-yr[0]))))]};
+  s.addEventListener('pointerdown',e=>{const v=e.target.closest('[data-v]');if(v){d=v.dataset.v;s.setPointerCapture(e.pointerId);e.preventDefault()}});
+  s.addEventListener('pointermove',e=>{if(d===null)return;cb(d,toP(e))});
+  const up=()=>{d=null};s.addEventListener('pointerup',up);s.addEventListener('pointercancel',up)}
 const LABS={
 
 /* ---------------- 1. intervals ---------------- */
@@ -475,6 +490,129 @@ cramer:{t:'مختبر قاعدة كرامر',s:'حل معادلتين بالمح
     s.innerHTML=h;o.c.textContent=`(${NUM(a)})(${NUM(q)}) − (${NUM(f)})(${NUM(b)}) = ${NUM(C)}`;o.x.textContent=NUM(Cx);o.y.textContent=NUM(Cy);
     o.s.textContent=C?`x = ${FR(Cx/C)} ، y = ${FR(Cy/C)}`:'|C| = 0 : لا تصلح القاعدة'}
   G();draw()}},
+/* ---------- ch4: vectors & coordinate geometry ---------- */
+vector:{t:'مختبر المتجه: طوله واتجاهه',s:'اسحبي رأس المتجه، أو أدخلي الطول والاتجاه',init(){
+  const s=svg('0 0 700 500');let A=[4,3];
+  const c0=card('أمثلة الكتاب');btns(c0,[['(4 , 3)',()=>set([4,3])],['(−2 , 2)',()=>set([-2,2]),'alt'],['(−3 , −3)',()=>set([-3,-3]),'alt'],['(√3 , −1)',()=>set([Math.sqrt(3),-1]),'alt']]);
+  const c1=card('من الطول والاتجاه إلى المتجه');const sr=slider(c1,'الطول ‖A‖',1,9,1,5,'',()=>fromPolar());const st=slider(c1,'الاتجاه θ (درجة)',0,345,15,30,'°',()=>fromPolar());
+  const o=ro(card('القراءات'),[['v','المتجه'],['n','الطول'],['q','الربع'],['a','الزاوية الحادة α'],['t','الاتجاه θ']]);
+  sum('<p>الطول = <b>√(x² + y²)</b>. الاتجاه θ يُقاس من محور السينات الموجب عكس عقارب الساعة: نجد α من <b>tan α = |y|/|x|</b> ثم نصحّح حسب الربع: الأول α ، الثاني π − α ، الثالث π + α ، الرابع 2π − α.</p>');
+  function set(p){A=p;draw()}
+  function fromPolar(){const r=sr.get(),t=st.get()*Math.PI/180;A=[r*Math.cos(t),r*Math.sin(t)].map(v=>Math.abs(v)<1e-9?0:v);draw()}
+  function draw(){const P=plane(480,480,-10,10,-10,10),X=P.X,Y=P.Y;let h=`<g transform="translate(10,10)">${P.g}`;
+    const [x,y]=A,r=Math.hypot(x,y),th=(Math.atan2(y,x)+2*Math.PI)%(2*Math.PI);
+    if(r>0){const R=40;const large=th>Math.PI?1:0;h+=`<path d="M${X(0)+R} ${Y(0)} A${R} ${R} 0 ${large} 0 ${X(0)+R*Math.cos(th)} ${Y(0)-R*Math.sin(th)}" fill="none" stroke="#f1d48a" stroke-width="2.5"/>`;
+      h+=`<line x1="${X(x)}" y1="${Y(0)}" x2="${X(x)}" y2="${Y(y)}" stroke="#86efac" stroke-width="2" stroke-dasharray="6 5"/><line x1="${X(0)}" y1="${Y(y)}" x2="${X(x)}" y2="${Y(y)}" stroke="#86efac" stroke-width="2" stroke-dasharray="6 5"/>`}
+    h+=arw(X(0),Y(0),X(x),Y(y),'#ff7a6b',5)+hnd(X(x),Y(y),0)+tag(X(x),Y(y),`(${NUM(x)} , ${NUM(y)})`)+'</g>';
+    h+=lbl(600,120,'‖A‖ = √(x² + y²)','#f1d48a',18,'middle')+lbl(600,155,`= ${NUM(r)}`,'#f1d48a',22,'middle')+lbl(600,230,'θ = '+deg(th),'#86efac',22,'middle')+lbl(600,265,'= '+piT(th),'#86efac',22,'middle');
+    s.innerHTML=h;o.v.textContent=`(${NUM(x)} , ${NUM(y)})`;o.n.textContent=NUM(r);const q=quad(x,y);o.q.textContent=q;
+    const al=Math.atan(Math.abs(y)/Math.abs(x||1e-12));o.a.textContent=x&&y?deg(al):'—';o.t.textContent=r?deg(th)+' = '+piT(th):'—'}
+  dragger(s,700,500,10,10,480,480,[-10,10],[-10,10],(k,p)=>{A=p;draw()});draw()}},
+
+vecadd:{t:'مختبر العمليات على المتجهات',s:'الجمع (المثلث ومتوازي الأضلاع) والطرح والضرب بعدد',init(){
+  const s=svg('0 0 700 500');let A=[3,1],B=[1,4],mode='+',K=2;
+  const c0=card('العملية');btns(c0,[['A + B',b=>md('+',b),'on'],['A − B',b=>md('-',b)],['K · A',b=>md('k',b)]]);
+  const ck=card('العدد K');const sk=slider(ck,'K',-3,3,0.5,2,'',v=>{K=v;draw()});
+  const c1=card('أمثلة الكتاب');btns(c1,[['(3,1) + (1,4)',()=>{A=[3,1];B=[1,4];draw()}],['(5,2) − (2,3)',()=>{A=[5,2];B=[2,3];mode='-';mark(1);draw()},'alt'],['(4,7) + (−5,3)',()=>{A=[4,7];B=[-5,3];mode='+';mark(0);draw()},'alt']]);
+  const o=ro(card('النتيجة'),[['a','A'],['b','B'],['r','الناتج'],['n','طول الناتج'],['u','بدلالة u₁ , u₂']]);
+  sum('<p><b>الجمع:</b> نجمع المركبات المتناظرة. هندسياً: رأس الأول ← ذيل الثاني (المثلث)، أو قطر متوازي الأضلاع.</p><p><b>الطرح:</b> A − B = A + (−B). <b>الضرب بعدد:</b> K(x , y) = (Kx , Ky)؛ K سالب يعكس الاتجاه.</p>');
+  const bb=c0.querySelector('.btns');function mark(i){[...bb.children].forEach((x,j)=>x.classList.toggle('on',j===i))}
+  function md(m,b){mode=m;[...bb.children].forEach(x=>x.classList.toggle('on',x===b));draw()}
+  function draw(){const P=plane(480,480,-10,10,-10,10),X=P.X,Y=P.Y;let h=`<g transform="translate(10,10)">${P.g}`;const O=[X(0),Y(0)];let R;
+    if(mode==='k'){R=[K*A[0],K*A[1]];h+=arw(O[0],O[1],X(R[0]),Y(R[1]),'#f1d48a',7)+arw(O[0],O[1],X(A[0]),Y(A[1]),'#ff7a6b',4)+hnd(X(A[0]),Y(A[1]),'a')+tag(X(A[0]),Y(A[1]),'A','#ff9d91')+tag(X(R[0]),Y(R[1])+36,NUM(K)+'A','#f1d48a')}
+    else{const Bs=mode==='+'?B:[-B[0],-B[1]];R=[A[0]+Bs[0],A[1]+Bs[1]];
+      h+=`<line x1="${X(A[0])}" y1="${Y(A[1])}" x2="${X(R[0])}" y2="${Y(R[1])}" stroke="#5fb4f0" stroke-width="2.5" stroke-dasharray="7 6"/><line x1="${X(Bs[0])}" y1="${Y(Bs[1])}" x2="${X(R[0])}" y2="${Y(R[1])}" stroke="#ff7a6b" stroke-width="2.5" stroke-dasharray="7 6"/>`;
+      if(mode==='-')h+=arw(O[0],O[1],X(Bs[0]),Y(Bs[1]),'#5fb4f0',3,'5 5')+lbl(X(Bs[0])+10,Y(Bs[1])+20,'−B','#9fd0f5');
+      h+=arw(O[0],O[1],X(R[0]),Y(R[1]),'#f1d48a',6)+arw(O[0],O[1],X(A[0]),Y(A[1]),'#ff7a6b',4)+arw(O[0],O[1],X(B[0]),Y(B[1]),'#5fb4f0',4);
+      h+=hnd(X(A[0]),Y(A[1]),'a')+hnd(X(B[0]),Y(B[1]),'b','#9fd0f5')+tag(X(A[0]),Y(A[1]),'A','#ff9d91')+tag(X(B[0]),Y(B[1]),'B','#9fd0f5')+tag(X(R[0]),Y(R[1])+36,mode==='+'?'A + B':'A − B','#f1d48a')}
+    h+='</g>';const t=mode==='k'?`${NUM(K)}(${NUM(A[0])} , ${NUM(A[1])})`:`(${NUM(A[0])} , ${NUM(A[1])}) ${mode==='+'?'+':'−'} (${NUM(B[0])} , ${NUM(B[1])})`;
+    h+=lbl(600,150,t,'#fff',17,'middle')+lbl(600,190,`= (${NUM(R[0])} , ${NUM(R[1])})`,'#f1d48a',22,'middle');s.innerHTML=h;
+    ck.style.opacity=mode==='k'?1:.45;o.a.textContent=`(${NUM(A[0])} , ${NUM(A[1])})`;o.b.textContent=`(${NUM(B[0])} , ${NUM(B[1])})`;o.r.textContent=`(${NUM(R[0])} , ${NUM(R[1])})`;o.n.textContent=NUM(Math.hypot(...R));
+    o.u.textContent=`${NUM(R[0])}u₁ ${R[1]<0?'−':'+'} ${NUM(Math.abs(R[1]))}u₂`}
+  dragger(s,700,500,10,10,480,480,[-10,10],[-10,10],(k,p)=>{if(k==='a')A=p;else B=p;draw()});draw()}},
+
+slope:{t:'مختبر الميل: التوازي والتعامد',s:'اسحبي نقاط المستقيمين وراقبي الميلين',init(){
+  const s=svg('0 0 700 500');let Q=[[-6,-2],[2,2],[-2,6],[2,-2]];
+  const c0=card('أمثلة');btns(c0,[['متوازيان',()=>set([[-6,-2],[2,2],[-4,3],[4,7]])],['متعامدان',()=>set([[-6,-2],[2,2],[-2,6],[2,-2]]),'alt'],['متقاطعان',()=>set([[-6,-4],[4,6],[-6,5],[6,2]]),'alt'],['عمودي وأفقي',()=>set([[3,-6],[3,6],[-6,1],[6,1]]),'alt']]);
+  const o=ro(card('القراءات'),[['m1','ميل L₁'],['m2','ميل L₂'],['p','m₁ × m₂'],['r','العلاقة']]);
+  sum('<p><b>الميل</b> m = (y₂ − y₁)/(x₂ − x₁) = التغير الرأسي ÷ التغير الأفقي.</p><p><b>متوازيان</b> ⟺ m₁ = m₂. <b>متعامدان</b> ⟺ m₁ × m₂ = −1 (أو أحدهما أفقي والآخر عمودي). المستقيم العمودي ميله غير معرّف.</p>');
+  function set(q){Q=q;draw()}
+  const sl=(p,q)=>q[0]===p[0]?Infinity:(q[1]-p[1])/(q[0]-p[0]);
+  function draw(){const P=plane(480,480,-10,10,-10,10),X=P.X,Y=P.Y;let h=`<g transform="translate(10,10)">${P.g}<clipPath id="cps"><rect width="480" height="480"/></clipPath><g clip-path="url(#cps)">`;
+    const full=(p,q,c)=>{if(p[0]===q[0]&&p[1]===q[1])return '';const dx=q[0]-p[0],dy=q[1]-p[1],L=40/Math.hypot(dx,dy);return `<line x1="${X(p[0]-dx*L)}" y1="${Y(p[1]-dy*L)}" x2="${X(p[0]+dx*L)}" y2="${Y(p[1]+dy*L)}" stroke="${c}" stroke-width="4"/>`};
+    const rise=(p,q,c)=>q[0]===p[0]?'':`<path d="M${X(p[0])} ${Y(p[1])}H${X(q[0])}V${Y(q[1])}" fill="none" stroke="${c}" stroke-width="2" stroke-dasharray="5 5" opacity=".8"/>`;
+    h+=rise(Q[0],Q[1],'#ff9d91')+rise(Q[2],Q[3],'#9fd0f5')+full(Q[0],Q[1],'#ff7a6b')+full(Q[2],Q[3],'#5fb4f0')+'</g>';
+    Q.forEach((p,i)=>h+=hnd(X(p[0]),Y(p[1]),i,i<2?'#ffb3a9':'#a9d6f7'));
+    h+=tag(X(Q[1][0]),Y(Q[1][1]),'L₁','#ff9d91',20)+tag(X(Q[3][0]),Y(Q[3][1]),'L₂','#9fd0f5',20)+'</g>';
+    const m1=sl(Q[0],Q[1]),m2=sl(Q[2],Q[3]),f=m=>isFinite(m)?FR(m):'غير معرّف';let r,p='—';
+    if(isFinite(m1)&&isFinite(m2)){p=FR(m1*m2);r=Math.abs(m1-m2)<1e-9?'متوازيان ∥':Math.abs(m1*m2+1)<1e-9?'متعامدان ⟂':'متقاطعان'}
+    else if(!isFinite(m1)&&!isFinite(m2))r='متوازيان ∥ (عموديان)';else r=(Math.abs(isFinite(m1)?m1:m2)<1e-9)?'متعامدان ⟂':'متقاطعان';
+    h+=lbl(600,120,'m₁ = '+f(m1),'#ff9d91',21,'middle')+lbl(600,160,'m₂ = '+f(m2),'#9fd0f5',21,'middle')+lbl(600,215,'m₁ × m₂ = '+p,'#fff',19,'middle')+lbl(600,270,r,'#f1d48a',24,'middle');
+    s.innerHTML=h;o.m1.textContent=f(m1);o.m2.textContent=f(m2);o.p.textContent=p;o.r.textContent=r}
+  dragger(s,700,500,10,10,480,480,[-10,10],[-10,10],(k,p)=>{Q[+k]=p;draw()});draw()}},
+
+line:{t:'مختبر معادلة المستقيم',s:'غيّري الميل والمقطع الصادي وشاهدي المستقيم وصيغ معادلته',init(){
+  const s=svg('0 0 700 500');let m=0.5,k=-3.5;
+  const c1=card('الميل والمقطع');const sm=slider(c1,'الميل m',-4,4,0.25,0.5,'',v=>{m=v;draw()});const sk=slider(c1,'المقطع الصادي k',-8,8,0.5,-3.5,'',v=>{k=v;draw()});
+  const c0=card('أمثلة الكتاب');btns(c0,[['m = 1/2 , (7,0)',()=>{sm.set(0.5);sk.set(-3.5)}],['y = 3/2 x − 3',()=>{sm.set(1.5);sk.set(-3)},'alt'],['y = 4x − 17',()=>{sm.set(4);sk.set(-8)},'alt'],['y = −2x + 4',()=>{sm.set(-2);sk.set(4)},'alt']]);
+  const o=ro(card('القراءات'),[['e','الميل والمقطع'],['g','الصيغة العامة'],['t','الزاوية θ'],['xi','المقطع السيني'],['yi','المقطع الصادي']]);
+  sum('<p><b>y = mx + k</b> : m الميل و k المقطع الصادي (نقطة التقاطع مع محور الصادات (0 , k)).</p><p>m = tan θ ، فالزاوية حادة عندما m موجب ومنفرجة عندما m سالب. ومن الصيغة العامة ax + by + c = 0 يكون m = −a/b.</p>');
+  function gen(){for(const d of [1,2,3,4]){const a=m*d,c=k*d;if(Math.abs(a-Math.round(a))<1e-9&&Math.abs(c-Math.round(c))<1e-9){let A=Math.round(a),B=-d,C=Math.round(c);if(A<0||(A===0&&B<0)){A=-A;B=-B;C=-C}
+      return (A?(A===1?'':A===-1?'−':NUM(A))+'x ':'')+(B<0?'− ':A?'+ ':'')+(Math.abs(B)===1?'':NUM(Math.abs(B)))+'y '+(C<0?'− ':'+ ')+NUM(Math.abs(C))+' = 0'}}return ''}
+  function draw(){const P=plane(480,480,-10,10,-10,10),X=P.X,Y=P.Y;let h=`<g transform="translate(10,10)">${P.g}<clipPath id="cpl"><rect width="480" height="480"/></clipPath><g clip-path="url(#cpl)">`;
+    h+=`<line x1="${X(-12)}" y1="${Y(-12*m+k)}" x2="${X(12)}" y2="${Y(12*m+k)}" stroke="#ff7a6b" stroke-width="4"/>`;
+    const th=Math.atan(m),tt=th<0?th+Math.PI:th,R=36;let xi=m?-k/m:null;
+    if(m&&Math.abs(xi)<=10){h+=`<path d="M${X(xi)+R} ${Y(0)} A${R} ${R} 0 0 0 ${X(xi)+R*Math.cos(tt)} ${Y(0)-R*Math.sin(tt)}" fill="none" stroke="#f1d48a" stroke-width="2.5"/>`+`<circle cx="${X(xi)}" cy="${Y(0)}" r="7" fill="#86efac" stroke="#062236" stroke-width="2"/>`}
+    h+=`<circle cx="${X(0)}" cy="${Y(k)}" r="7" fill="#f1d48a" stroke="#062236" stroke-width="2"/>`+lbl(X(0)+12,Y(k)+(m>0?22:-10),`(0 , ${FR(k)})`,'#f1d48a',18)+'</g></g>';
+    const e=`y = ${m?(m===1?'':m===-1?'−':FR(m))+'x':''}${k?(m?(k<0?' − ':' + ')+FR(Math.abs(k)):FR(k)):(m?'':'0')}`;
+    h+=lbl(600,120,e,'#ff9d91',22,'middle')+lbl(600,160,gen(),'#fff',17,'middle')+lbl(600,215,'θ = '+NUM(tt*180/Math.PI)+'°','#f1d48a',22,'middle')+lbl(600,250,'m = tan θ','#f1d48a',17,'middle');
+    s.innerHTML=h;o.e.textContent=e;o.g.textContent=gen()||'—';o.t.textContent=NUM(tt*180/Math.PI)+'°';o.xi.textContent=m?`(${FR(xi)} , 0)`:(k?'لا يوجد (أفقي)':'كل محور السينات');o.yi.textContent=`(0 , ${FR(k)})`}
+  draw()}},
+
+divide:{t:'مختبر تقسيم قطعة المستقيم',s:'نقطة التقسيم من الداخل ومن الخارج بنسبة m : n',init(){
+  const s=svg('0 0 700 500');let A=[-6,-4],B=[6,5],m=2,n=1,ext=false;
+  const c0=card('نوع التقسيم');const bb=btns(c0,[['من الداخل',b=>md(false,b),'on'],['من الخارج',b=>md(true,b)]]);
+  const c1=card('النسبة m : n');const sm=slider(c1,'m',1,6,1,2,'',v=>{m=v;draw()});const sn=slider(c1,'n',1,6,1,1,'',v=>{n=v;draw()});
+  const c2=card('أمثلة الكتاب');btns(c2,[['A(−3,−7) B(4,0) 5:2',()=>{A=[-3,-7];B=[4,0];sm.set(5);sn.set(2);md(false,bb.children[0])}],['A(2,2) B(5,5) خارج 1:4',()=>{A=[2,2];B=[5,5];sm.set(1);sn.set(4);md(true,bb.children[1])},'alt'],['A(−2,3) B(2,1) خارج 3:1',()=>{A=[-2,3];B=[2,1];sm.set(3);sn.set(1);md(true,bb.children[1])},'alt']]);
+  const o=ro(card('القراءات'),[['a','A'],['b','B'],['c','C'],['r','AC : CB']]);
+  sum('<p><b>من الداخل:</b> C = ((mx₂ + nx₁)/(m + n) , (my₂ + ny₁)/(m + n)) والنقطة بين A و B.</p><p><b>من الخارج:</b> C = ((mx₂ − nx₁)/(m − n) , (my₂ − ny₁)/(m − n)) ؛ إذا m > n تقع C بعد B ، وإذا m < n تقع قبل A ، ولا يوجد تقسيم خارجي عندما m = n.</p>');
+  function md(e,b){ext=e;[...bb.children].forEach(x=>x.classList.toggle('on',x===b));draw()}
+  function draw(){const P=plane(480,480,-10,10,-10,10),X=P.X,Y=P.Y;let h=`<g transform="translate(10,10)">${P.g}<clipPath id="cpd"><rect width="480" height="480"/></clipPath><g clip-path="url(#cpd)">`;let C=null;
+    if(!ext)C=[(m*B[0]+n*A[0])/(m+n),(m*B[1]+n*A[1])/(m+n)];else if(m!==n)C=[(m*B[0]-n*A[0])/(m-n),(m*B[1]-n*A[1])/(m-n)];
+    const dx=B[0]-A[0],dy=B[1]-A[1],L=40/Math.hypot(dx||1e-9,dy||1e-9);
+    h+=`<line x1="${X(A[0]-dx*L)}" y1="${Y(A[1]-dy*L)}" x2="${X(A[0]+dx*L)}" y2="${Y(A[1]+dy*L)}" stroke="#8fbfe6" stroke-width="1.5" stroke-dasharray="6 6"/><line x1="${X(A[0])}" y1="${Y(A[1])}" x2="${X(B[0])}" y2="${Y(B[1])}" stroke="#fff" stroke-width="4"/>`;
+    if(C){h+=`<line x1="${X(A[0])}" y1="${Y(A[1])}" x2="${X(C[0])}" y2="${Y(C[1])}" stroke="#ff7a6b" stroke-width="3" transform="translate(0,-6)"/><line x1="${X(C[0])}" y1="${Y(C[1])}" x2="${X(B[0])}" y2="${Y(B[1])}" stroke="#5fb4f0" stroke-width="3" transform="translate(0,6)"/>`;
+      if(Math.abs(C[0])<=10&&Math.abs(C[1])<=10)h+=`<circle cx="${X(C[0])}" cy="${Y(C[1])}" r="9" fill="#86efac" stroke="#062236" stroke-width="2"/>`+tag(X(C[0]),Y(C[1])+38,`C(${FR(C[0])} , ${FR(C[1])})`,'#86efac',18)}
+    h+='</g>'+hnd(X(A[0]),Y(A[1]),'a')+hnd(X(B[0]),Y(B[1]),'b','#9fd0f5')+tag(X(A[0]),Y(A[1]),'A','#f1d48a',20)+tag(X(B[0]),Y(B[1]),'B','#9fd0f5',20)+'</g>';
+    const sg=ext?'−':'+';h+=lbl(600,110,`x = (${m}·${NUM(B[0])} ${sg} ${n}·${NUM(A[0])}) / (${m} ${sg} ${n})`,'#fff',15,'middle')+lbl(600,140,`y = (${m}·${NUM(B[1])} ${sg} ${n}·${NUM(A[1])}) / (${m} ${sg} ${n})`,'#fff',15,'middle')+lbl(600,190,C?`C(${FR(C[0])} , ${FR(C[1])})`:'m = n : لا يوجد','#86efac',22,'middle');
+    s.innerHTML=h;o.a.textContent=`(${NUM(A[0])} , ${NUM(A[1])})`;o.b.textContent=`(${NUM(B[0])} , ${NUM(B[1])})`;o.c.textContent=C?`(${FR(C[0])} , ${FR(C[1])})`:'—';o.r.textContent=`${m} : ${n}`+(ext?' (خارجي)':' (داخلي)')}
+  dragger(s,700,500,10,10,480,480,[-10,10],[-10,10],(k,p)=>{if(k==='a')A=p;else B=p;draw()});draw()}},
+
+distance:{t:'مختبر المسافة وبُعد نقطة عن مستقيم',s:'قانون المسافة من فيثاغورس، والبُعد العمودي عن مستقيم',init(){
+  const s=svg('0 0 700 500');let A=[-3,-2],B=[3,6],Pp=[4,-5],L=[3,-4,8],mode='d';
+  const c0=card('الوضع');const bb=btns(c0,[['المسافة بين نقطتين',b=>md('d',b),'on'],['بُعد نقطة عن مستقيم',b=>md('l',b)]]);
+  const cl=card('المستقيم ax + by + c = 0');const sa=slider(cl,'a',-6,6,1,3,'',v=>{L[0]=v;draw()}),sb=slider(cl,'b',-6,6,1,-4,'',v=>{L[1]=v;draw()}),sc=slider(cl,'c',-20,20,1,8,'',v=>{L[2]=v;draw()});
+  const o=ro(card('القراءات'),[['p','النقاط'],['d','المسافة / البُعد']]);
+  sum('<p><b>المسافة:</b> d = √((x₂ − x₁)² + (y₂ − y₁)²) وهي وتر مثلث قائم ضلعاه الفرقان بين السينات والصادات.</p><p><b>بُعد نقطة عن مستقيم:</b> D = |ax₁ + by₁ + c| / √(a² + b²) ، وهو طول العمود النازل من النقطة على المستقيم.</p>');
+  function md(m,b){mode=m;[...bb.children].forEach(x=>x.classList.toggle('on',x===b));draw()}
+  function draw(){const P=plane(480,480,-10,10,-10,10),X=P.X,Y=P.Y;let h=`<g transform="translate(10,10)">${P.g}<clipPath id="cpt"><rect width="480" height="480"/></clipPath><g clip-path="url(#cpt)">`;cl.style.opacity=mode==='l'?1:.45;
+    if(mode==='d'){const dx=B[0]-A[0],dy=B[1]-A[1],d=Math.hypot(dx,dy);
+      h+=`<polygon points="${X(A[0])},${Y(A[1])} ${X(B[0])},${Y(A[1])} ${X(B[0])},${Y(B[1])}" fill="#86efac" fill-opacity=".12"/><line x1="${X(A[0])}" y1="${Y(A[1])}" x2="${X(B[0])}" y2="${Y(A[1])}" stroke="#5fb4f0" stroke-width="3"/><line x1="${X(B[0])}" y1="${Y(A[1])}" x2="${X(B[0])}" y2="${Y(B[1])}" stroke="#86efac" stroke-width="3"/><line x1="${X(A[0])}" y1="${Y(A[1])}" x2="${X(B[0])}" y2="${Y(B[1])}" stroke="#ff7a6b" stroke-width="4.5"/>`;
+      h+=lbl((X(A[0])+X(B[0]))/2,Y(A[1])+(dy>=0?24:-12),'|Δx| = '+NUM(Math.abs(dx)),'#9fd0f5',17,'middle')+lbl(X(B[0])+(dx>=0?10:-10),(Y(A[1])+Y(B[1]))/2,'|Δy| = '+NUM(Math.abs(dy)),'#86efac',17,dx>=0?'start':'end')+'</g>';
+      h+=hnd(X(A[0]),Y(A[1]),'a')+hnd(X(B[0]),Y(B[1]),'b','#9fd0f5')+tag(X(A[0]),Y(A[1]),`A(${NUM(A[0])} , ${NUM(A[1])})`,'#f1d48a',17)+tag(X(B[0]),Y(B[1]),`B(${NUM(B[0])} , ${NUM(B[1])})`,'#9fd0f5',17)+'</g>';
+      h+=lbl(600,120,`d = √(${NUM(dx*dx)} + ${NUM(dy*dy)})`,'#fff',19,'middle')+lbl(600,160,`= √${NUM(dx*dx+dy*dy)} ≈ ${NUM(d)}`,'#ff9d91',22,'middle');
+      o.p.textContent=`A(${NUM(A[0])} , ${NUM(A[1])}) ، B(${NUM(B[0])} , ${NUM(B[1])})`;o.d.textContent=NUM(d)}
+    else{const [a,b,c]=L,N=Math.hypot(a,b);let D='—';
+      if(N>0){const ln=b?`<line x1="${X(-12)}" y1="${Y((-c-a*-12)/b)}" x2="${X(12)}" y2="${Y((-c-a*12)/b)}" stroke="#5fb4f0" stroke-width="4"/>`:`<line x1="${X(-c/a)}" y1="0" x2="${X(-c/a)}" y2="480" stroke="#5fb4f0" stroke-width="4"/>`;
+        const v=(a*Pp[0]+b*Pp[1]+c)/(N*N),F=[Pp[0]-a*v,Pp[1]-b*v];D=Math.abs(a*Pp[0]+b*Pp[1]+c)/N;
+        h+=ln+`<line x1="${X(Pp[0])}" y1="${Y(Pp[1])}" x2="${X(F[0])}" y2="${Y(F[1])}" stroke="#ff7a6b" stroke-width="3.5" stroke-dasharray="7 5"/><circle cx="${X(F[0])}" cy="${Y(F[1])}" r="6" fill="#5fb4f0"/>`}
+      h+='</g>'+hnd(X(Pp[0]),Y(Pp[1]),'p')+tag(X(Pp[0]),Y(Pp[1]),`P(${NUM(Pp[0])} , ${NUM(Pp[1])})`,'#f1d48a',18)+'</g>';
+      const eq=`${NUM(a)}x ${b<0?'−':'+'} ${NUM(Math.abs(b))}y ${c<0?'−':'+'} ${NUM(Math.abs(c))} = 0`;
+      h+=lbl(600,100,eq,'#9fd0f5',17,'middle')+lbl(600,145,`|${NUM(a)}(${NUM(Pp[0])}) + ${NUM(b)}(${NUM(Pp[1])}) + ${NUM(c)}|`,'#fff',16,'middle')+lbl(600,175,`÷ √(${NUM(a*a)} + ${NUM(b*b)})`,'#fff',16,'middle')+lbl(600,220,N?'D = '+NUM(D):'a = b = 0 !','#ff9d91',24,'middle');
+      o.p.textContent=`P(${NUM(Pp[0])} , ${NUM(Pp[1])})`;o.d.textContent=N?NUM(D):'—'}
+    s.innerHTML=h}
+  dragger(s,700,500,10,10,480,480,[-10,10],[-10,10],(k,p)=>{if(k==='a')A=p;else if(k==='b')B=p;else Pp=p;draw()});draw()}},
+
 };
 
 /* ---------- interactive viewer for every function graph (svg.pl[data-fx]) ---------- */

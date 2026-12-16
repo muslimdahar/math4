@@ -101,8 +101,8 @@ table.t .lt{direction:ltr;font-family:Inter,sans-serif}
 .mcq .op .ok{background:#dcfce7;color:#14532d;font-weight:700;box-shadow:inset 0 0 0 1.5px #22c55e}
 .mcq .op .ok:after{content:" ✓"}
 .mcq .ex{margin-top:5px;font-size:13.5px;color:#334e5f;background:#f4f9fb;border-radius:8px;padding:4px 10px}
-details.rv{margin:0 0 9px;border:1px solid #e0ecf1;border-radius:12px;background:#fbfdfe;padding:8px 12px;font-size:14.5px}
-details.rv summary{cursor:pointer;font-weight:700;list-style:none}
+details.rv{margin:0 0 8px;border:1px solid #e0ecf1;border-radius:12px;background:#fbfdfe;padding:8px 12px;font-size:14.5px}
+details.rv summary{cursor:pointer;font-weight:700;list-style:none;display:flow-root}
 details.rv summary::-webkit-details-marker{display:none}
 details.rv summary:after{content:"إظهار الجواب ▾";float:left;font:700 12px Inter,"IBM Plex Sans Arabic",sans-serif;color:var(--teal);background:#e6f6f8;border-radius:999px;padding:2px 10px;margin-top:3px}
 details.rv[open] summary:after{content:"إخفاء ▴"}
