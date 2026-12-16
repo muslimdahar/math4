@@ -1,5 +1,5 @@
 /* المسائل الواضحات — offline support. VERSION is replaced at build time so every update installs fresh. */
-const VERSION='1797403810';
+const VERSION='1797405672';
 const CACHE='masail-'+VERSION;
 const CORE=['./','index.html','lab.html','book.css','book.js','labs.js','cover-art.jpg','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/icon-180.png'];
 const FONT_CSS='https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Crimson+Text:ital,wght@1,400;1,600&family=Tajawal:wght@800&display=swap';
