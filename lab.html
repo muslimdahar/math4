@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مختبرات المسائل الواضحات</title>
+<meta name="claude:search" content="ملزمة رياضيات تفاعلية للصف الرابع العلمي بعنوان المسائل الواضحات في تبسيط الرياضيات، تُعرض كأوراق كتاب بحجم A4 مع مصغّرات للصفحات وأدوات قلم وتظليل. غلاف كحلي بعنوان ذهبي ومنحني جيب. الفصل الأول: الفترات والمتباينات والدوال الأم وتحويلاتها، مع أمثلة وتمارين محلولة ومختبرات تفاعلية لرسم الدوال.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#021c38">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="المسائل الواضحات">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Crimson+Text:ital,wght@1,400;1,600&family=Tajawal:wght@800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="book.css?v=1797403655">
+<style>
+/* cover */
+.cover{background:#021c38 url(cover-art.jpg) center/100% 100% no-repeat;color:#fff}
+.cover:after{content:"";position:absolute;left:0;right:0;bottom:0;height:300px;background:linear-gradient(to bottom,rgba(2,22,44,0),rgba(2,22,44,.72) 45%,rgba(1,16,34,.93));pointer-events:none}
+.cv-top{position:absolute;top:420px;left:0;right:0;text-align:center}
+.cv-sub{font:700 25px/1.4 Inter,"IBM Plex Sans Arabic",sans-serif;color:#f1d48a;display:flex;align-items:center;justify-content:center;gap:16px}
+.cv-sub:before,.cv-sub:after{content:"";width:60px;height:1px;background:linear-gradient(to var(--d,left),rgba(241,212,138,0),rgba(241,212,138,.8))}
+.cv-sub:after{--d:right}
+.cv-yr{margin-top:8px;font:500 14px Inter,"IBM Plex Sans Arabic",sans-serif;color:rgba(241,212,138,.75);letter-spacing:3px}
+.cv-graph{position:absolute;top:505px;left:47px;width:700px;height:300px}
+.cv-graph .gr line{stroke:rgba(140,190,235,.13);stroke-width:1}
+.cv-graph .ax{stroke:rgba(150,200,245,.75);stroke-width:1.6}
+.cv-graph .tk{stroke:rgba(150,200,245,.75);stroke-width:1.4}
+.cv-graph .cu{fill:none;stroke:#f3cf6b;stroke-width:4;stroke-linecap:round}
+.cv-graph .dt circle{fill:#fbe3a0}
+.cv-graph .lb text{font:italic 400 17px "Crimson Text",serif;fill:rgba(170,210,245,.9);paint-order:stroke;stroke:#05284c;stroke-width:5px;stroke-linejoin:round}
+.cv-graph .vl{font:italic 600 19px "Crimson Text",serif;fill:rgba(170,210,245,.95)}
+.cv-fx{position:absolute;font:italic 400 19px "Crimson Text",serif;color:rgba(150,195,235,.55);direction:ltr;white-space:nowrap}
+.cv-by{position:absolute;bottom:92px;left:0;right:0;text-align:center;z-index:1}
+.cv-by .lbl{display:flex;align-items:center;gap:14px;margin:0 200px;color:#f1d48a;font:700 15px Inter,"IBM Plex Sans Arabic",sans-serif}
+.cv-by .lbl:before,.cv-by .lbl:after{content:"";flex:1;height:1px;background:rgba(241,212,138,.5)}
+.cv-name{font:800 40px/1.35 Tajawal,"IBM Plex Sans Arabic",sans-serif;color:#fbf3dc;margin-top:2px}
+.cv-deg{font:500 18px Inter,"IBM Plex Sans Arabic",sans-serif;color:#bfe0fa}
+.cv-foot{position:absolute;bottom:32px;left:0;right:0;text-align:center;font-size:15px;color:rgba(191,224,250,.88);z-index:1}
+.cv-foot b{color:#f1d48a;font-weight:700}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* ===== math palette (navy + gold + blue) ===== */
+.eq[dir=rtl],.f[dir=rtl]{direction:rtl}.lt{direction:ltr;unicode-bidi:isolate}.ar{font-family:'IBM Plex Sans Arabic',sans-serif;font-style:normal;font-size:.86em;font-weight:500}svg.pl[data-fx]{cursor:pointer}svg.pl[data-fx]:hover .plz rect{fill:#d9a94e}.drawing svg.pl .plz{opacity:.35}
+:root{--teal:#1d6fa5;--turq:#4fa3e0;--foam:#cfe6fb;--sand:#f1d48a;--sea:#174a7c}
+.rh{background:linear-gradient(90deg,#eef4fb,#dde9f7)}
+.sh{border-bottom-color:#e3ecf6}
+.chop{background:linear-gradient(170deg,#021428 0%,#062a52 55%,#0d3f73 100%)}
+.chop .lbl,.chop .inside h3,.chop .goal b{color:#f1d48a}.chop .inside i{background:#f1d48a;color:#021428}
+.chop .bigno{color:rgba(241,212,138,.08)}.chop .en{color:#cfe6fb}.chop .inside small{color:#a9c9ea}
+.labbtn{background:linear-gradient(135deg,#082a4d,#174a7c 60%,#1d6fa5);box-shadow:0 6px 16px rgba(23,74,124,.28)}
+.labbtn small{color:#d6e8fa}
+.lab{background:#031427}.lab header{background:#06223f}.lab .card{background:#06223f;border-color:#0d3459}
+.lab .stage{background:#062236;border-color:#0d3459}.lab .btns button{background:#1d6fa5}.lab .btns button.on{background:#f1d48a}
+.lab label .v{color:#f1d48a}.lab .btns button,.lab .ro b{unicode-bidi:plaintext}.lab input[type=range]{accent-color:#f1d48a}
+/* math specifics */
+.t.sm td{padding:2px 6px}.t.iv svg{display:block;margin:0 auto}
+.sl{margin:0 0 8px;padding:7px 12px;border-radius:12px;border:1px solid #e0ecf1;background:#fbfdfe;font-size:14.5px;line-height:1.65}
+.sl .qq{font-weight:700;margin:0 0 3px}
+.sl .qq i{font-style:normal;display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:50%;background:var(--navy);color:#fff;font:700 13px Inter,sans-serif;margin-left:6px;padding:0 3px}
+.sl .aa p{margin:0 0 3px}
+.sl .eq,.qa .eq{font-size:18px;margin:3px 0}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.gc{text-align:center;font-size:13.5px;line-height:1.5}.gc svg{display:block;margin:0 auto}
+.cap{font-size:13px;color:#6b8799}
+.mq .mcq .op{grid-template-columns:1fr 1fr}.mq .mcq{margin:0}
+.vt{direction:ltr}.vt th{font-family:'Crimson Text',serif;font-style:italic}
+.ans2{color:#15803d;font-weight:700}
+.mx{display:inline-grid;gap:1px 12px;padding:3px 9px;margin:0 3px;vertical-align:middle;direction:ltr;font:italic 17px/1.35 "Crimson Text",serif;color:#082a4d;text-align:center;
+background:linear-gradient(#082a4d,#082a4d) left top/2px 100% no-repeat,linear-gradient(#082a4d,#082a4d) right top/2px 100% no-repeat,linear-gradient(#082a4d,#082a4d) left top/7px 2px no-repeat,linear-gradient(#082a4d,#082a4d) left bottom/7px 2px no-repeat,linear-gradient(#082a4d,#082a4d) right top/7px 2px no-repeat,linear-gradient(#082a4d,#082a4d) right bottom/7px 2px no-repeat}
+.mx>span{font-style:italic;min-width:16px;display:block}
+.mx.dt{background:linear-gradient(#082a4d,#082a4d) left top/2px 100% no-repeat,linear-gradient(#082a4d,#082a4d) right top/2px 100% no-repeat}
+.mxw{display:inline-flex;align-items:flex-end;direction:ltr}.mxw sub{font:11px Inter,sans-serif;color:#6b8799;margin-left:2px}
+.mrow{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 6px;direction:ltr;margin:6px 0;font-size:17px}
+.mrow .f{font-size:17px}
+.mx.s,.mxs .mx{font-size:13.5px;gap:0 8px;padding:1px 7px}
+.mcq .op span.mx{padding:1px 7px;border-radius:0;background:linear-gradient(#082a4d,#082a4d) left top/2px 100% no-repeat,linear-gradient(#082a4d,#082a4d) right top/2px 100% no-repeat,linear-gradient(#082a4d,#082a4d) left top/7px 2px no-repeat,linear-gradient(#082a4d,#082a4d) left bottom/7px 2px no-repeat,linear-gradient(#082a4d,#082a4d) right top/7px 2px no-repeat,linear-gradient(#082a4d,#082a4d) right bottom/7px 2px no-repeat}
+.mcq .op .mx>span{padding:0;background:none;border-radius:0;box-shadow:none}
+.mcq .op .ok .mx>span:after,.mcq .op .mx:after{content:none}
+.mx>span.hl{background:#fde68a;border-radius:4px}
+.mrow.in{display:inline-flex;vertical-align:middle;margin:2px 4px;flex-wrap:nowrap}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 3px;direction:ltr}.fr>span{padding:1px 4px;display:flex;justify-content:center}.fr>span:first-child{border-bottom:1.6px solid #082a4d}
+
+.tp{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px}
+.tp>svg.lg{width:200px;height:200px}
+.tp h1{font-size:84px;font-weight:700;color:var(--navy);margin:0 0 6px}
+.tp .g2t{font-size:28px;color:#174a7c;font-weight:700;margin-top:18px}
+.tp .g{font-size:20px;color:#b7862a;font-weight:700}
+.tp .wv{width:300px;height:30px;margin:14px 0}
+.tp .n{font:800 46px/1.3 Tajawal,"IBM Plex Sans Arabic",sans-serif;color:#1e2a78}
+.tp .d{font-size:17px;color:#4a6577}
+.tp .z{position:absolute;bottom:60px;font-size:14px;color:#6b8799}.tp .z b{color:#b7862a}
+.ct .lead,.gd .lead{color:#4a6577;margin:0 0 18px;font-size:16px}
+.ct .feat{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0 0 26px}
+.ct .feat div{background:#f3f7fc;border:1px solid #dbe7f3;border-radius:12px;padding:12px 8px;text-align:center;font:700 15px/1.4 Inter,"IBM Plex Sans Arabic",sans-serif;color:var(--navy)}
+.ct .feat span{display:block;font-size:24px;margin-bottom:4px}
+.ct h2,.gd h2{font-size:21px;font-weight:700;color:var(--navy);margin-bottom:6px}
+.gd .tags{display:grid;grid-template-columns:1fr 1fr;gap:8px 22px;margin-bottom:24px}
+.gd .tags div{font-size:14.5px;line-height:1.55;padding:8px 10px;border-radius:10px;background:#f3f7fc}
+.toc-t{width:100%;border-collapse:collapse;font-size:16px}
+.toc-t td{padding:9px 6px;border-bottom:1px dashed var(--line)}
+.toc-t td:first-child{width:48px}
+.toc-t i{font-style:normal;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--navy);color:#fff;font:700 15px Inter,"IBM Plex Sans Arabic",sans-serif}
+.toc-t td:last-child{text-align:left;color:#6b8799;font-size:14px;white-space:nowrap}
+.toc-t .soon td:nth-child(2):after{content:"قريباً";font-size:12px;color:#6b8799;background:#eef4f7;border-radius:6px;padding:1px 8px;margin-right:8px}
+
+.vec{display:inline-block;position:relative;padding-top:.32em;line-height:1;font-style:italic}
+.vec:before{content:"";position:absolute;left:4%;right:12%;top:.1em;border-top:1.3px solid currentColor}
+.vec:after{content:"";position:absolute;right:3%;top:-.07em;width:.3em;height:.3em;border:solid currentColor;border-width:1.3px 1.3px 0 0;transform:rotate(45deg) skew(-8deg,-8deg)}
+.nrm{letter-spacing:-.05em}
+table.qd td,table.qd th{padding:3px 6px}
+</style>
+</head>
+<body class="lablist" style="background:#eef5fa;margin:0">
+<div style="max-width:760px;margin:0 auto;padding:18px 14px 40px">
+<h1 style="font:700 24px 'IBM Plex Sans Arabic',sans-serif;color:#082a4d;margin:6px 0 2px">🔬 مختبرات المسائل الواضحات</h1>
+<p style="margin:0 0 14px;color:#4a6577">صفحة خفيفة للمختبرات فقط. <a href="index.html" style="color:#0e7c8c;font-weight:700">افتحي الملزمة كاملة ←</a></p>
+<h2 style="font:700 18px 'IBM Plex Sans Arabic',sans-serif;color:#0b4f74;margin:18px 0 6px">الفصل الأول</h2><button class="labbtn" data-lab="intervals"><span class="ic">🔬</span><span><b>مختبر: الفترات والعمليات عليها</b><small>حرّكي حدود فترتين، وافتحي أو أغلقي أطرافهما، وشاهدي التقاطع والاتحاد والفرق والمتممة فوراً</small></span><span class="go">افتحي</span></button><button class="labbtn" data-lab="signs"><span class="ic">🔬</span><span><b>مختبر: المتباينة التربيعية بالإشارات</b><small>غيّري a و b و c ونوع العلاقة، وشاهدي القطع المكافئ وإشاراته وفترة الحل</small></span><span class="go">افتحي</span></button><button class="labbtn" data-lab="absineq"><span class="ic">🔬</span><span><b>مختبر: متباينة القيمة المطلقة</b><small>حرّكي المركز c ونصف القطر r، وبدّلي بين أصغر وأكبر لتري متى يكون الحل فترة واحدة ومتى فترتين</small></span><span class="go">افتحي</span></button><button class="labbtn" data-lab="parents"><span class="ic">🔬</span><span><b>مختبر: الدوال الرئيسة (الأم)</b><small>اختاري أي دالة أم، وحرّكي النقطة على منحنيها لتقرئي f(x) والمجال والمدى</small></span><span class="go">افتحي</span></button><button class="labbtn" data-lab="transform"><span class="ic">🔬</span><span><b>مختبر: التحويلات الهندسية</b><small>اختاري x² أو x³ أو |x|، وحرّكي المنحني يميناً ويساراً وأعلى وأسفل واقلبيه حول محور x</small></span><span class="go">افتحي</span></button><h2 style="font:700 18px 'IBM Plex Sans Arabic',sans-serif;color:#0b4f74;margin:18px 0 6px">الفصل الثاني</h2><button class="labbtn" data-lab="radian"><span class="ic">🔬</span><span><b>مختبر: الزاوية نصف القطرية</b><small>غيّري الزاوية ونصف القطر، وشاهدي طول القوس L = rθ والتحويل بين الدرجات والراديان</small></span><span class="go">افتحي</span></button><button class="labbtn" data-lab="unitcircle"><span class="ic">🔬</span><span><b>مختبر: دائرة الوحدة ومنحني الجيب</b><small>حرّكي الضلع النهائي للزاوية، واقرئي cos θ و sin θ و tan θ، وشاهدي كيف يُرسم منحنيا sin و cos</small></span><span class="go">افتحي</span></button><button class="labbtn" data-lab="righttri"><span class="ic">🔬</span><span><b>مختبر: حلّ المثلث القائم</b><small>غيّري الزاوية والوتر، وشاهدي أطوال الأضلاع والنسب المثلثية تتغير مباشرة، مع مسألة زاوية الارتفاع</small></span><span class="go">افتحي</span></button><button class="labbtn" data-lab="sector"><span class="ic">🔬</span><span><b>مختبر: القطاع والقطعة الدائرية</b><small>غيّري نصف القطر والزاوية، وقارني مساحة القطاع والمثلث والقطعة وطول القوس</small></span><span class="go">افتحي</span></button><button class="labbtn" data-lab="assoc"><span class="ic">🔬</span><span><b>مختبر: الزوايا المنتسبة</b><small>حرّكي الزاوية θ وشاهدي انعكاس النقطة إلى 90° + θ و 180° − θ وقارني النسب</small></span><span class="go">افتحي</span></button><button class="labbtn" data-lab="identity"><span class="ic">🔬</span><span><b>مختبر: تحقّقي من المتطابقات</b><small>حرّكي θ وشاهدي أن طرفي كل متطابقة متساويان دائماً، وأن sin²θ + cos²θ يبقى 1</small></span><span class="go">افتحي</span></button><h2 style="font:700 18px 'IBM Plex Sans Arabic',sans-serif;color:#0b4f74;margin:18px 0 6px">الفصل الثالث</h2><button class="labbtn" data-lab="matrix"><span class="ic">🔬</span><span><b>مختبر: تعرّفي على المصفوفة</b><small>غيّري عدد الصفوف والأعمدة والعناصر، والمسي أي عنصر لتعرفي رمزه aᵢⱼ، وشاهدي نوع المصفوفة</small></span><span class="go">افتحي</span></button><button class="labbtn" data-lab="matops"><span class="ic">🔬</span><span><b>مختبر: جمع المصفوفات وضربها في عدد</b><small>غيّري العناصر والعدد k وشاهدي كيف يُحسب كل عنصر في الناتج خطوة بخطوة</small></span><span class="go">افتحي</span></button><button class="labbtn" data-lab="matmul"><span class="ic">🔬</span><span><b>مختبر: ضرب المصفوفات خطوة بخطوة</b><small>اختاري الرتب والعناصر والمسي أي عنصر في الناتج لترَي الصف والعمود اللذين يكوّنانه</small></span><span class="go">افتحي</span></button><button class="labbtn" data-lab="det"><span class="ic">🔬</span><span><b>مختبر: المحددات ومساحة المثلث</b><small>غيّري عناصر المحدد وشاهدي الأقطار تُحسب، أو اسحبي رؤوس المثلث لترَي مساحته بالمحدد</small></span><span class="go">افتحي</span></button><button class="labbtn" data-lab="cramer"><span class="ic">🔬</span><span><b>مختبر: قاعدة كرامر</b><small>غيّري معاملات المعادلتين وشاهدي المحددات الثلاثة والحل، ونقطة تقاطع المستقيمين على الرسم</small></span><span class="go">افتحي</span></button><h2 style="font:700 18px 'IBM Plex Sans Arabic',sans-serif;color:#0b4f74;margin:18px 0 6px">الفصل الرابع</h2><button class="labbtn" data-lab="vector"><span class="ic">🔬</span><span><b>مختبر: المتجه: طوله واتجاهه</b><small>اسحبي رأس المتجه، وشاهدي مركبتيه وطوله واتجاهه وربعه مباشرة، أو أدخلي الطول والاتجاه</small></span><span class="go">افتحي</span></button><button class="labbtn" data-lab="vecadd"><span class="ic">🔬</span><span><b>مختبر: جمع المتجهات وطرحها وضربها بعدد</b><small>اسحبي رأسي المتجهين وشاهدي المحصلة بطريقتي المثلث ومتوازي الأضلاع، والفرق، والضرب بعدد</small></span><span class="go">افتحي</span></button><button class="labbtn" data-lab="slope"><span class="ic">🔬</span><span><b>مختبر: الميل والتوازي والتعامد</b><small>اسحبي نقطتي كل مستقيم وشاهدي الميلين وحاصل ضربهما، وجرّبي الوصول إلى التوازي والتعامد</small></span><span class="go">افتحي</span></button><button class="labbtn" data-lab="line"><span class="ic">🔬</span><span><b>مختبر: معادلة المستقيم</b><small>حرّكي الميل والمقطع الصادي، وشاهدي المستقيم وزاويته ونقطتي تقاطعه مع المحورين وصيغ معادلته</small></span><span class="go">افتحي</span></button><button class="labbtn" data-lab="divide"><span class="ic">🔬</span><span><b>مختبر: تقسيم قطعة مستقيم</b><small>اسحبي طرفي القطعة وغيّري m و n ، وشاهدي نقطة التقسيم من الداخل ومن الخارج</small></span><span class="go">افتحي</span></button><button class="labbtn" data-lab="distance"><span class="ic">🔬</span><span><b>مختبر: المسافة وبعد نقطة عن مستقيم</b><small>اسحبي النقطتين وشاهدي المثلث القائم وقانون المسافة، ثم اسحبي النقطة نحو المستقيم وشاهدي بُعدها العمودي</small></span><span class="go">افتحي</span></button>
+</div>
+<script src="labs.js?v=1797403655"></script>
+</body></html>
